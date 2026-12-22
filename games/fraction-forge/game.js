@@ -366,5 +366,5 @@
     });
     addEventListener('resize', () => { if (order && !busy && !$('play').hidden) render(); });
 
-    Kit.start({ id: 'fraction_forge', art: [2, 0, 3].map((i) => itemSvg(ITEMS[i])).join(''), text: TEXT, lessons: LESSONS, play, stop: () => { busy = false; }, hint });
+    Kit.start({ id: 'fraction_forge', art: '<img src="assets/blacksmith.webp" alt="">', text: TEXT, lessons: LESSONS, play, stop: () => { busy = false; }, hint });
 })();
