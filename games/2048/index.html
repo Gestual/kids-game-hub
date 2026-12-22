@@ -383,7 +383,7 @@
                         document.getElementById('best').textContent = best;
                     }
                     if (window.parent && window.parent.Hub) {
-                        window.parent.Hub.addXP(Math.floor(score / 10));
+                        window.parent.postMessage({ type: 'game_complete', xp: Math.floor(score / 10) }, '*');
                     }
                 }
             }

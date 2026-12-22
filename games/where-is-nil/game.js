@@ -82,6 +82,11 @@ const HubAPI = {
             window.parent.postMessage({ type: 'addXP', amount: amount }, '*');
         }
     },
+    complete(xp) {
+        if (window.parent && window.parent.Hub) {
+            window.parent.postMessage({ type: 'game_complete', xp: xp }, '*');
+        }
+    },
     close() {
         if (window.parent && window.parent.Hub) {
             window.parent.postMessage({ type: 'closeGame' }, '*');
@@ -479,12 +484,12 @@ const Game = {
 
     triggerWin() {
         this.lastFeedbackType = "win";
-        HubAPI.addXP(250); // Big reward
+        HubAPI.complete(250); // Big reward
 
         // Replace current investigation panel with win message visually
         document.getElementById('inv-title').textContent = t.win_title;
         document.getElementById('inv-fact').textContent = t.win_msg;
-        document.getElementById('clue-display').classList.add('hidden');
+        document.getElementById('clues-container').classList.add('hidden');
         document.querySelector('.clue-buttons').style.display = 'none';
         document.querySelector('#investigate-panel h3').style.display = 'none';
 

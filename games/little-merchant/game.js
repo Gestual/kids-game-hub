@@ -358,5 +358,9 @@ function showFeedback(success) {
 }
 
 function goBack() {
-    window.location.href = '../../index.html';
+    if (window.parent && window.parent.Hub) {
+        window.parent.postMessage({ type: 'closeGame' }, '*');
+    } else {
+        window.location.href = '../../index.html';
+    }
 }

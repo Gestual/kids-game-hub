@@ -22,8 +22,18 @@ const Hub = {
         pendingGameId: null,
         pet: null,
         unlockedBadges: [],
-        gamesPlayedCounts: {}
+        gamesPlayedCounts: {},
+        playSeconds: {}
     },
+
+    // Game currently open in the iframe
+    currentGameId: null,
+    currentDifficulty: 'easy',
+    focusBonusShown: false,
+
+    // Rewards for finishing a game, by difficulty
+    starRewards: { easy: 1, medium: 2, hard: 3 },
+    coinRewards: { easy: 5, medium: 10, hard: 15 },
 
     backgrounds: [
         { id: 'forest', name: 'Magic Forest', src: 'assets/images/bg-forest.png', unlockLevel: 1 },
@@ -96,6 +106,7 @@ const Hub = {
                 crack_the_code: "Crack the Code",
                 pixel_art: "Pixel Art Color",
                 little_merchant: "Little Merchant",
+                where_is_nil: "Where is Nil?",
                 monster_chef: "Magic Cauldron",
                 target_sum: "Target Sum",
                 coding_adventure: "Coding Adventure",
@@ -221,39 +232,7 @@ const Hub = {
                         this.addXP(event.data.amount || 0);
                         break;
                     case 'game_complete':
-                        let xp = event.data.xp || 0;
-                        let coins = event.data.coins || 0;
-                        
-                        // Track games played count
-                        const gameId = this.state.pendingGameId;
-                        if (gameId) {
-                            if (!this.state.gamesPlayedCounts) this.state.gamesPlayedCounts = {};
-                            this.state.gamesPlayedCounts[gameId] = (this.state.gamesPlayedCounts[gameId] || 0) + 1;
-                        }
-
-                        // Apply Focus Mode double multiplier
-                        const activeFocus = localStorage.getItem('admin_focus_mode') || 'none';
-                        const gameCategory = this.getGameCategory(gameId);
-                        
-                        let doubled = false;
-                        if (activeFocus !== 'none' && activeFocus === gameCategory) {
-                            xp *= 2;
-                            coins *= 2;
-                            doubled = true;
-                        }
-                        
-                        if (xp) this.addXP(xp);
-                        if (coins) this.state.coins += coins;
-                        
-                        this.saveState();
-                        this.updateUI('stats');
-                        
-                        if (doubled) {
-                            this.showAlert("🎯 Focus Mode Bonus!", `Double XP & Coins earned for playing a ${gameCategory.toUpperCase()} game!`);
-                        }
-                        
-                        // Check achievements
-                        this.checkAchievements();
+                        this.completeGame(event.data);
                         break;
                     case 'closeGame':
                         this.closeGame();
@@ -268,17 +247,34 @@ const Hub = {
     },
 
     getGameCategory(gameId) {
-        if (!gameId) return 'none';
-        const mathGames = ['sudokids', 'hero_calculus', 'target_sum'];
-        const languageGames = ['wordsearch', 'where_is_nil', 'monster_chef'];
-        const logicGames = ['nonogram', '2048', 'memory', 'crack_the_code', 'coding_adventure'];
-        const creativeGames = ['pixel_art', 'little_merchant', 'music_maker'];
-        
-        if (mathGames.includes(gameId)) return 'math';
-        if (languageGames.includes(gameId)) return 'language';
-        if (logicGames.includes(gameId)) return 'logic';
-        if (creativeGames.includes(gameId)) return 'creative';
-        return 'none';
+        return window.GAME_CATEGORIES[gameId] || 'none';
+    },
+
+    // Focus Mode doubles everything earned in the category chosen by the parents
+    getFocusMultiplier() {
+        const focus = localStorage.getItem('admin_focus_mode') || 'none';
+        return focus !== 'none' && focus === this.getGameCategory(this.currentGameId) ? 2 : 1;
+    },
+
+    // Every game reports its end here. A game may set its own coins; otherwise they depend on the difficulty.
+    completeGame({ xp = 0, coins }) {
+        const gameId = this.currentGameId;
+        const multiplier = this.getFocusMultiplier();
+
+        if (gameId) {
+            this.state.gamesPlayedCounts[gameId] = (this.state.gamesPlayedCounts[gameId] || 0) + 1;
+        }
+
+        this.state.coins += (coins ?? this.coinRewards[this.currentDifficulty]) * multiplier;
+        this.state.stars += this.starRewards[this.currentDifficulty];
+        this.addXP(xp);
+
+        if (multiplier > 1 && !this.focusBonusShown) {
+            this.focusBonusShown = true;
+            this.showAlert("🎯 Focus Mode Bonus!", `Double XP & Coins for ${this.getGameCategory(gameId).toUpperCase()} games!`);
+        }
+
+        this.checkAchievements();
     },
 
     ads: [
@@ -423,6 +419,9 @@ const Hub = {
         iframe.src = gamePath;
         container.classList.remove('hidden');
 
+        this.currentGameId = gameId;
+        this.currentDifficulty = diff;
+        this.focusBonusShown = false;
         this.closeDifficultyModal();
 
         this.state.energy--;
@@ -455,6 +454,8 @@ const Hub = {
         const iframe = document.getElementById('game-iframe');
         container.classList.add('hidden');
         iframe.src = '';
+        this.currentGameId = null;
+        this.saveState();
         this.updateUI('stats'); // Ensure UI reflects any XP gains
     },
 
@@ -714,13 +715,17 @@ const Hub = {
     },
 
     addXP(amount) {
-        this.state.xp += amount;
-        const xpToNext = this.state.level * 500;
-        if (this.state.xp >= xpToNext) {
-            this.state.xp -= xpToNext;
+        const startLevel = this.state.level;
+        this.state.xp += amount * this.getFocusMultiplier();
+        while (this.state.xp >= this.state.level * 500) {
+            this.state.xp -= this.state.level * 500;
             this.state.level++;
+        }
+        if (this.state.level > startLevel) {
+            this.checkUnlocks();
             this.showLevelUp();
         }
+        this.saveState();
         this.updateUI('stats');
     },
 
@@ -750,6 +755,8 @@ const Hub = {
             const xpFill = document.getElementById('xp-fill');
             if (lvlEl) lvlEl.textContent = `${t.lvl} ${this.state.level}`;
             if (coinsEl) coinsEl.textContent = `${this.state.coins} 💰`;
+            const starsEl = document.getElementById('star-count');
+            if (starsEl) starsEl.textContent = `${this.state.stars} ⭐`;
             if (xpFill) {
                 const xpToNext = this.state.level * 500;
                 xpFill.style.width = `${(this.state.xp / xpToNext) * 100}%`;
@@ -818,6 +825,14 @@ const Hub = {
                 this.saveState();
             }
         }, 60000);
+
+        // Play time per game, shown in the parent panel
+        setInterval(() => {
+            if (!this.currentGameId || document.hidden || this.state.isResting || this.state.isPlayTimerPaused) return;
+            const seconds = this.state.playSeconds;
+            seconds[this.currentGameId] = (seconds[this.currentGameId] || 0) + 1;
+            if (seconds[this.currentGameId] % 5 === 0) this.saveState();
+        }, 1000);
 
         // Second-by-second Play Timer Countdown
         setInterval(() => {
@@ -1052,6 +1067,7 @@ const Hub = {
         this.renderPersonalize();
         this.burstConfetti();
         this.showAlert(title, msg);
+        this.checkAchievements();
     },
 
     burstConfetti() {
@@ -1276,6 +1292,7 @@ const Hub = {
                 this.state.unlockedBadges.push(c.id);
                 c.unlock();
                 this.saveState();
+                this.updateUI('stats');
                 this.burstConfetti();
                 this.showAlert("🏆 Achievement Unlocked!", `Congratulations! You unlocked the [${c.name}] badge! Check your rewards!`);
             }

@@ -269,6 +269,8 @@
                 setTimeout(generateProblem, 400);
                 if (window.parent && window.parent.Hub) {
                     window.parent.Hub.addXP(difficulty === 'easy' ? 20 : 50);
+                    // Endless game: every 10 correct answers count as a finished round
+                    if (score % 100 === 0) window.parent.postMessage({ type: 'game_complete' }, '*');
                 }
             } else {
                 btn.classList.add('wrong-anim');

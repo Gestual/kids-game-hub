@@ -316,7 +316,7 @@
             if (currentGrid.every(row => row.every(cell => cell !== 0))) {
                 alert(t.win);
                 if (window.parent && window.parent.Hub) {
-                    window.parent.Hub.addXP(200);
+                    window.parent.postMessage({ type: 'game_complete', xp: 200 }, '*');
                 }
             }
         }
