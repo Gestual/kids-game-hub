@@ -1,5 +1,7 @@
 // Catégorie pédagogique de chaque jeu, partagée par le hub et le panneau parents.
 window.GAME_CATEGORIES = {
+    multiple_hunters: 'math',
+    fraction_forge: 'math',
     sudokids: 'math',
     hero_calculus: 'math',
     target_sum: 'math',

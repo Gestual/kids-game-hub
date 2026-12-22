@@ -1,0 +1,108 @@
+:root { --game: #d9582b; --sky: #4a2c3a; }
+
+#board {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 12px;
+    padding: 12px;
+    background: radial-gradient(ellipse at 50% 38%, #b5532f 0, #6d3340 55%, #4a2c3a 100%);
+    color: #fff;
+}
+#board > * { flex: none; }
+.order { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.order svg { width: clamp(76px, 15vh, 130px); height: clamp(76px, 15vh, 130px); flex: none; }
+.order svg .metal { fill: #57303b; transition: fill .4s; }
+.order.done svg .metal { fill: var(--gold); }
+.order .card {
+    background: var(--paper);
+    color: var(--ink);
+    border: 3px solid var(--line);
+    border-radius: 16px;
+    padding: 8px 18px;
+    text-align: center;
+}
+.order .card b.amount { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.9rem; min-height: 62px; }
+.order .card small { color: var(--ink-soft); font-size: .95rem; }
+
+.zone-title { margin: 0 0 6px; text-align: center; font-size: 1rem; }
+.mould-row { width: 100%; min-height: 84px; }
+.mould { position: relative; height: 76px; margin: 0 auto; }
+.mould .slot { position: absolute; inset: 0 auto 0 0; border-radius: 10px; background: #2a1720; }
+.mould .edge { position: absolute; inset: -5px auto -5px -5px; border: 5px solid #d7cdbd; border-radius: 14px; pointer-events: none; }
+.mould .edge i { position: absolute; bottom: 0; height: 26%; border-left: 3px solid #fff; }
+.mould .poured { position: absolute; inset: 0; display: flex; }
+.mould .poured button {
+    height: 100%;
+    padding: 0;
+    flex: none;
+    border: 2px solid #8a3412;
+    background: linear-gradient(#ffd45e, #ff8a1f);
+    color: var(--ink);
+    font-weight: 700;
+    overflow: hidden;
+}
+.mould.closed {
+    height: auto;
+    min-height: 84px;
+    max-width: 620px;
+    border: 5px solid #d7cdbd;
+    border-radius: 14px;
+    background: #2a1720;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+
+.stock { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 92px; }
+.ingot {
+    min-width: 50px;
+    min-height: 72px;
+    padding: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 1.15rem;
+}
+.ingot:hover { background: rgba(255, 255, 255, .26); }
+.ingot i { display: block; height: 26px; border-radius: 5px; border: 2px solid var(--line); background: linear-gradient(#dfe6f1, #9aa8bf); }
+.ingot.crate { justify-content: center; width: 70px; background: linear-gradient(#dfe6f1, #9aa8bf); color: var(--ink); border: 3px solid var(--line); font-size: 1.3rem; }
+.sawing .stock .ingot { outline: 3px dashed var(--gold); outline-offset: 1px; }
+
+#tools {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 10px max(14px, env(safe-area-inset-bottom));
+    background: #2f1c26;
+    color: #fff;
+}
+.saws { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.saw { padding: 6px 12px; color: var(--ink); }
+.saw[aria-pressed="true"] { background: var(--gold); }
+.left { min-width: 6.5em; text-align: center; }
+.art .metal { fill: var(--gold); }
+@media (max-height: 500px) and (orientation: landscape) {
+    #board { gap: 8px; padding: 8px; }
+    .order svg { width: 60px; height: 60px; }
+    .order .card { padding: 2px 14px; }
+    .order .card b.amount { font-size: 1.4rem; min-height: 44px; }
+    .mould { height: 52px; }
+    .mould-row, .mould.closed { min-height: 60px; }
+    .zone-title { margin-bottom: 3px; font-size: .9rem; }
+}

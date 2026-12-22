@@ -110,7 +110,9 @@ const Hub = {
                 monster_chef: "Magic Cauldron",
                 target_sum: "Target Sum",
                 coding_adventure: "Coding Adventure",
-                music_maker: "Beat Sandbox"
+                music_maker: "Beat Sandbox",
+                multiple_hunters: "Multiple Hunters",
+                fraction_forge: "Fraction Forge"
             },
             admin: "Parent Panel 🔒",
             personalize_title: "Personalize"
@@ -141,7 +143,9 @@ const Hub = {
                 monster_chef: "Chaudron Magique",
                 target_sum: "Le Compte Est Bon",
                 coding_adventure: "Aventure Code",
-                music_maker: "Bac à Sable Beat"
+                music_maker: "Bac à Sable Beat",
+                multiple_hunters: "Chasseurs de multiples",
+                fraction_forge: "La Forge des fractions"
             },
             admin: "Espace Parents 🔒",
             select_difficulty: "Choisir la difficulté",
@@ -173,7 +177,9 @@ const Hub = {
                 monster_chef: "Caldero Mágico",
                 target_sum: "Suma Objetivo",
                 coding_adventure: "Aventura Código",
-                music_maker: "Caja de Ritmos"
+                music_maker: "Caja de Ritmos",
+                multiple_hunters: "Cazadores de múltiplos",
+                fraction_forge: "La Forja de fracciones"
             },
             admin: "Panel de Padres 🔒",
             select_difficulty: "Elegir Dificultad",
@@ -181,7 +187,10 @@ const Hub = {
         }
     },
 
+    // ownLevels : le jeu a son propre choix de niveau et envoie ses étoiles
     games: [
+        { id: 'multiple_hunters', icon: '👾', color: '#e4572e', ownLevels: true },
+        { id: 'fraction_forge', icon: '⚒️', color: '#ffb627', ownLevels: true },
         { id: 'sudokids', icon: '🔢', color: '#4D96FF' },
         { id: 'wordsearch', icon: '🔍', color: '#FF92AD' },
         { id: 'hero_calculus', icon: '⚔️', color: '#6BCB77' },
@@ -250,14 +259,20 @@ const Hub = {
         return window.GAME_CATEGORIES[gameId] || 'none';
     },
 
+    // Finished games in a category
+    countPlayed(category) {
+        return Object.entries(this.state.gamesPlayedCounts)
+            .reduce((sum, [gameId, count]) => sum + (this.getGameCategory(gameId) === category ? count : 0), 0);
+    },
+
     // Focus Mode doubles everything earned in the category chosen by the parents
     getFocusMultiplier() {
         const focus = localStorage.getItem('admin_focus_mode') || 'none';
         return focus !== 'none' && focus === this.getGameCategory(this.currentGameId) ? 2 : 1;
     },
 
-    // Every game reports its end here. A game may set its own coins; otherwise they depend on the difficulty.
-    completeGame({ xp = 0, coins }) {
+    // Every game reports its end here. A game may set its own coins and stars; otherwise they depend on the difficulty.
+    completeGame({ xp = 0, coins, stars }) {
         const gameId = this.currentGameId;
         const multiplier = this.getFocusMultiplier();
 
@@ -266,7 +281,7 @@ const Hub = {
         }
 
         this.state.coins += (coins ?? this.coinRewards[this.currentDifficulty]) * multiplier;
-        this.state.stars += this.starRewards[this.currentDifficulty];
+        this.state.stars += stars ?? this.starRewards[this.currentDifficulty];
         this.addXP(xp);
 
         if (multiplier > 1 && !this.focusBonusShown) {
@@ -392,6 +407,10 @@ const Hub = {
         }
 
         this.state.pendingGameId = gameId;
+        if (this.games.find(game => game.id === gameId)?.ownLevels) {
+            this.openGame(gameId, 'medium', this.state.lang);
+            return;
+        }
 
         // Sync modal language with hub language
         const modalSelect = document.getElementById('modal-lang-select');
@@ -401,14 +420,17 @@ const Hub = {
     },
 
     startGameWithDifficulty(diff) {
-        const gameId = this.state.pendingGameId;
+        const modalSelect = document.getElementById('modal-lang-select');
+        this.openGame(this.state.pendingGameId, diff, modalSelect ? modalSelect.value : this.state.lang);
+    },
+
+    openGame(gameId, diff, runLang) {
         const container = document.getElementById('game-container');
         const iframe = document.getElementById('game-iframe');
-
-        // Construct path to game
-        const modalSelect = document.getElementById('modal-lang-select');
-        const runLang = modalSelect ? modalSelect.value : this.state.lang;
         const gamePath = `games/${gameId.replace(/_/g, '-')}/index.html?diff=${diff}&lang=${runLang}`;
+        const ownLevels = Boolean(this.games.find(game => game.id === gameId)?.ownLevels);
+        // Ces jeux ont déjà un bouton retour dans leur barre
+        document.getElementById('close-game').hidden = ownLevels;
 
         // Also update hub's global language if they changed it in the modal
         if (runLang !== this.state.lang) {
@@ -1192,7 +1214,7 @@ const Hub = {
                 id: 'math_genius',
                 name: 'Math Genius 🔢',
                 desc: 'Play math games (SudoKids, Hero Calculus, or Target Sum) 3 times.',
-                current: () => (this.state.gamesPlayedCounts['sudokids'] || 0) + (this.state.gamesPlayedCounts['hero_calculus'] || 0) + (this.state.gamesPlayedCounts['target_sum'] || 0),
+                current: () => this.countPlayed('math'),
                 target: 3,
                 reward: 'Unlocks legendary Golden Phoenix avatar!'
             },
@@ -1261,7 +1283,7 @@ const Hub = {
         if (!this.state.unlockedBadges) this.state.unlockedBadges = [];
         if (!this.state.gamesPlayedCounts) this.state.gamesPlayedCounts = {};
 
-        const mathPlayed = (this.state.gamesPlayedCounts['sudokids'] || 0) + (this.state.gamesPlayedCounts['hero_calculus'] || 0) + (this.state.gamesPlayedCounts['target_sum'] || 0);
+        const mathPlayed = this.countPlayed('math');
         const logicPlayed = this.state.gamesPlayedCounts['coding_adventure'] || 0;
         const musicPlayed = this.state.gamesPlayedCounts['music_maker'] || 0;
         const petHatched = (this.state.pet && this.state.pet.level >= 2) ? 1 : 0;
