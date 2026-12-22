@@ -112,7 +112,11 @@ const Hub = {
                 coding_adventure: "Coding Adventure",
                 music_maker: "Beat Sandbox",
                 multiple_hunters: "Multiple Hunters",
-                fraction_forge: "Fraction Forge"
+                fraction_forge: "Fraction Forge",
+                dragon_scale: "Dragon Scales",
+                abyss_sub: "Abyss Submarine",
+                food_truck: "Food Truck Tycoon",
+                detective: "Express Detective"
             },
             admin: "Parent Panel 🔒",
             personalize_title: "Personalize"
@@ -145,7 +149,11 @@ const Hub = {
                 coding_adventure: "Aventure Code",
                 music_maker: "Bac à Sable Beat",
                 multiple_hunters: "Chasseurs de multiples",
-                fraction_forge: "La Forge des fractions"
+                fraction_forge: "La Forge des fractions",
+                dragon_scale: "La Balance du dragon",
+                abyss_sub: "Sous-marin Abysse",
+                food_truck: "Food Truck Tycoon",
+                detective: "Détective Express"
             },
             admin: "Espace Parents 🔒",
             select_difficulty: "Choisir la difficulté",
@@ -179,7 +187,11 @@ const Hub = {
                 coding_adventure: "Aventura Código",
                 music_maker: "Caja de Ritmos",
                 multiple_hunters: "Cazadores de múltiplos",
-                fraction_forge: "La Forja de fracciones"
+                fraction_forge: "La Forja de fracciones",
+                dragon_scale: "La Balanza del dragón",
+                abyss_sub: "Submarino Abismo",
+                food_truck: "Food Truck Tycoon",
+                detective: "Detective Exprés"
             },
             admin: "Panel de Padres 🔒",
             select_difficulty: "Elegir Dificultad",
@@ -191,6 +203,10 @@ const Hub = {
     games: [
         { id: 'multiple_hunters', icon: '👾', color: '#e4572e', ownLevels: true },
         { id: 'fraction_forge', icon: '⚒️', color: '#ffb627', ownLevels: true },
+        { id: 'dragon_scale', icon: '🥚', color: '#7a3fa0', ownLevels: true },
+        { id: 'abyss_sub', icon: '🤿', color: '#0b7a8a', ownLevels: true },
+        { id: 'food_truck', icon: '🚚', color: '#c2410c', ownLevels: true },
+        { id: 'detective', icon: '🕵️', color: '#9a3412', ownLevels: true },
         { id: 'sudokids', icon: '🔢', color: '#4D96FF' },
         { id: 'wordsearch', icon: '🔍', color: '#FF92AD' },
         { id: 'hero_calculus', icon: '⚔️', color: '#6BCB77' },

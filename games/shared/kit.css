@@ -18,6 +18,8 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body { height: 100%; margin: 0; }
+/* Tablettes et ordinateurs : tout est un peu plus grand */
+@media (min-width: 700px) and (min-height: 700px) { html { font-size: 112.5%; } }
 
 body {
     font-family: var(--body);
@@ -121,8 +123,9 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
 .level span { font-size: .9rem; color: var(--ink-soft); }
 .level[aria-pressed="true"] { background: var(--gold); }
 .level[aria-pressed="true"] span { color: var(--ink); }
-.about { color: #fff; margin: 18px 0 10px; font-size: 1.05rem; min-height: 1.4em; }
-.stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 18px 0 12px; }
+.about p { flex: 1 1 260px; margin: 0; color: #fff; font-size: 1.05rem; line-height: 1.35; text-wrap: pretty; }
+.stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .stage {
     min-height: 76px;
     border: 3px solid var(--line);
@@ -145,6 +148,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
     .levels { grid-template-columns: repeat(2, 1fr); }
     .stages { gap: 7px; }
     .stage { font-size: 1.25rem; }
+    .stage { padding: 1px; }
     .stage small { font-size: .7rem; letter-spacing: 0; }
 }
 
@@ -189,6 +193,56 @@ dialog li { margin-bottom: 8px; }
 .stars { font-size: 3rem; line-height: 1.1; margin: 4px 0 10px; }
 .stars i { font-style: normal; display: inline-block; opacity: .2; filter: grayscale(1); }
 .stars i.on { opacity: 1; filter: none; }
+
+/* Leçon d'un niveau : les boutons restent visibles pendant que l'exemple s'allonge */
+dialog:has(.lesson) { width: min(620px, calc(100vw - 28px)); padding-bottom: 0; scroll-padding-bottom: 96px; }
+dialog:has(.lesson) .row { position: sticky; bottom: 0; margin: 0 -22px; padding: 12px 22px 16px; background: var(--paper); }
+.goal { font-weight: 600; }
+.lesson { text-align: left; }
+.lesson small { display: block; font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+.lesson .problem, .lesson .turn {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--paper-2);
+    font-size: 1.15rem;
+}
+.lesson .turn { margin: 14px 0 0; background: #fff0c2; }
+.lesson .turn p { margin-bottom: 10px; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choices .btn { padding: 8px 16px; }
+.choices .btn.right { background: var(--go); color: #fff; opacity: 1; }
+.lesson .reply { margin: 12px 0 0; font-size: 1.05rem; }
+.lesson .reply:empty { display: none; }
+.lesson .reply.good::before { content: '✅ '; }
+.lesson .reply.bad::before { content: '🤔 '; }
+
+/* Pavé numérique */
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 11.9rem; }
+.pad button {
+    min-height: 2.75rem;
+    border: 2px solid var(--line);
+    border-radius: 11px;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+.pad button:last-child { grid-column-end: -1; }
+.pad button:nth-child(11):last-child { grid-column-start: 2; }
+.pad button:nth-child(13):last-child { grid-column: 1 / -1; }
+.pad button:active { background: var(--gold); }
+.pad-out {
+    min-width: 96px;
+    padding: 4px 12px;
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1.6rem;
+    text-align: center;
+}
 
 /* Fraction écrite avec une barre horizontale */
 .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; font-weight: 700; }

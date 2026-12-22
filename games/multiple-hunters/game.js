@@ -402,5 +402,5 @@
     });
 
     const art = [2, 0, 1].map((i) => monsterSvg(COLORS[i], i === 0)).join('');
-    Kit.start({ id: 'multiple_hunters', art, text: TEXT, play, stop, hint });
+    Kit.start({ id: 'multiple_hunters', art, text: TEXT, lessons: LESSONS, play, stop, hint });
 })();

@@ -6,19 +6,19 @@ const Kit = (() => {
             levels: ['Explorateur', 'Aventurier', 'Stratège', 'Maître'],
             back: 'Retour', quit: 'Quitter le jeu', sound: 'Son', help: 'Règles', hint: 'Indice', ok: "C'est parti !",
             won: 'Étape réussie !', lost: 'Presque !', next: 'Étape suivante', again: 'Rejouer', list: 'Étapes',
-            nextLevel: 'Niveau suivant', stage: 'Étape', stars: 'étoiles', noHints: "Tu as utilisé tous tes indices."
+            nextLevel: 'Niveau suivant', stage: 'Étape', stars: 'étoiles', learn: 'Comprendre ce niveau', learnLevel: (n) => `Niveau ${n}`, example: 'Exemple', more: 'Suite', turn: 'À toi !', skip: 'Passer', play: 'Jouer', close: 'Fermer', noHints: "Tu as utilisé tous tes indices."
         },
         en: {
             levels: ['Explorer', 'Adventurer', 'Strategist', 'Master'],
             back: 'Back', quit: 'Leave the game', sound: 'Sound', help: 'Rules', hint: 'Hint', ok: "Let's go!",
             won: 'Stage cleared!', lost: 'So close!', next: 'Next stage', again: 'Play again', list: 'Stages',
-            nextLevel: 'Next level', stage: 'Stage', stars: 'stars', noHints: 'You have used all your hints.'
+            nextLevel: 'Next level', stage: 'Stage', stars: 'stars', learn: 'Understand this level', learnLevel: (n) => `${n} level`, example: 'Example', more: 'Continue', turn: 'Your turn!', skip: 'Skip', play: 'Play', close: 'Close', noHints: 'You have used all your hints.'
         },
         es: {
             levels: ['Explorador', 'Aventurero', 'Estratega', 'Maestro'],
             back: 'Volver', quit: 'Salir del juego', sound: 'Sonido', help: 'Reglas', hint: 'Pista', ok: '¡Vamos!',
             won: '¡Etapa superada!', lost: '¡Casi!', next: 'Etapa siguiente', again: 'Repetir', list: 'Etapas',
-            nextLevel: 'Nivel siguiente', stage: 'Etapa', stars: 'estrellas', noHints: 'Ya has usado todas tus pistas.'
+            nextLevel: 'Nivel siguiente', stage: 'Etapa', stars: 'estrellas', learn: 'Entender este nivel', learnLevel: (n) => `Nivel ${n}`, example: 'Ejemplo', more: 'Seguir', turn: '¡Te toca!', skip: 'Saltar', play: 'Jugar', close: 'Cerrar', noHints: 'Ya has usado todas tus pistas.'
         }
     };
     const LEVEL_ICONS = ['🧭', '🗺️', '♟️', '👑'];
@@ -40,6 +40,7 @@ const Kit = (() => {
         try { save = JSON.parse(localStorage.getItem(key())) || {}; } catch { save = {}; }
         save.stars ||= [{}, {}, {}, {}];
         save.level ??= 0;
+        save.lessons ||= [];
     }
     const persist = () => localStorage.setItem(key(), JSON.stringify(save));
 
@@ -95,14 +96,94 @@ const Kit = (() => {
     }
 
     function rules(onClose) {
+        // Pendant une partie, la fenêtre des règles mène aussi à la leçon du niveau.
+        const buttons = [['ok', onClose ? t.ok : t.close, 'primary']];
+        if (!onClose) buttons.push(['learn', `📖 ${t.learn}`]);
         open(`<h1 id="dialog-title">${game.text.title}</h1><ol>${game.text.rules.map((r) => `<li>${r}</li>`).join('')}</ol>`,
-            [['ok', t.ok, 'primary']], onClose);
+            buttons, (choice) => { if (onClose) onClose(); else if (choice === 'learn') lesson(); });
+    }
+
+    // --- Leçon du niveau : l'exemple avance pas à pas, puis l'enfant fait la dernière étape seul ---
+    const rich = (text) => text.replace(/\{(\d+)\/(\d+)\}/g, (_, n, d) => fraction(Number(n), Number(d)));
+    function lesson(onClose) {
+        const { goal, problem, steps, ask, options } = game.lessons.levels[level];
+        const choices = shuffle(options.map(([label, reply], i) => ({ label, reply, right: i === 0 })));
+        let shown = 1;
+        open(`<h1 id="dialog-title">${LEVEL_ICONS[level]} ${t.learnLevel(t.levels[level])}</h1>
+            <p class="goal">${rich(goal)}</p>
+            <div class="lesson"><p class="problem"><small>${t.example}</small>${rich(problem)}</p>
+                <ol>${steps.map((s, i) => `<li${i ? ' hidden' : ''}>${rich(s)}</li>`).join('')}</ol>
+                <div class="turn" hidden><p><small>${t.turn}</small>${rich(ask)}</p>
+                    <div class="choices">${choices.map((c, i) => `<button type="button" class="btn" data-choice="${i}">${rich(c.label)}</button>`).join('')}</div>
+                    <p class="reply" role="status"></p></div>
+            </div>`, [['skip', onClose ? t.skip : t.close]], onClose);
+        const turn = dialog.querySelector('.turn'), reply = dialog.querySelector('.reply');
+        const leave = dialog.querySelector('[value=skip]'), more = document.createElement('button');
+        const reveal = (el) => { el.hidden = false; el.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+        more.type = 'button';
+        more.className = 'btn primary';
+        more.textContent = t.more;
+        leave.before(more);
+        leave.autofocus = false;
+        more.focus();
+        more.onclick = () => {
+            sound('tap');
+            const next = dialog.querySelectorAll('.lesson li')[shown++];
+            if (next) return reveal(next);
+            more.remove();
+            reveal(turn);
+            turn.querySelector('button').focus({ preventScroll: true });
+        };
+        turn.onclick = (e) => {
+            const button = e.target.closest('[data-choice]');
+            if (!button) return;
+            const { right, reply: text } = choices[button.dataset.choice];
+            sound(right ? 'good' : 'bad');
+            button.classList.add(right ? 'right' : 'wrong');
+            reply.className = `reply ${right ? 'good' : 'bad'}`;
+            reply.innerHTML = rich(text);
+            reveal(reply);
+            if (!right) { button.disabled = true; return; }
+            turn.querySelectorAll('[data-choice]').forEach((b) => { b.disabled = true; });
+            leave.textContent = onClose ? t.play : t.close;
+            leave.classList.add('primary');
+            leave.focus({ preventScroll: true });
+        };
     }
 
     function say(html, kind = '') {
         $('say').className = `say ${kind}`;
         $('say').innerHTML = `<div>${html}</div>`;
     }
+
+    // --- Pavé numérique, partagé par les jeux où l'on écrit un nombre ---
+    const pad = {
+        text: '',
+        html: (extra = []) => `<div class="pad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', ...extra, '0', '⌫'].map((k) =>
+            `<button data-key="${k}"${k === '⌫' ? ' aria-label="⌫"' : ''}>${k === ',' ? number(1.5).charAt(1) : k}</button>`).join('')}</div>`,
+        press(k) {
+            if (k === '⌫') pad.text = pad.text.slice(0, -1);
+            else if (k === '±') pad.text = pad.text.startsWith('-') ? pad.text.slice(1) : `-${pad.text}`;
+            else if (k === ',') { if (!pad.text.includes('.')) pad.text += /\d$/.test(pad.text) ? '.' : '0.'; } else if (pad.text.replace(/\D/g, '').length < 5) pad.text += k;
+            pad.show();
+        },
+        show() {
+            const out = $('pad-out');
+            if (out) out.textContent = pad.text ? pad.text.replace('-', '−').replace('.', number(1.5).charAt(1)) : '?';
+        },
+        get value() { return /\d/.test(pad.text) ? Number(pad.text) : null; },
+        clear() { pad.text = ''; pad.show(); }
+    };
+    document.addEventListener('click', (e) => {
+        const key = e.target.closest('[data-key]');
+        if (key) { sound('tap'); pad.press(key.dataset.key); }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (dialog?.open || !document.querySelector('.pad')) return;
+        const key = { Backspace: '⌫', '.': ',', '-': '±' }[e.key] || e.key;
+        const button = [...document.querySelectorAll('[data-key]')].find((b) => b.dataset.key === key);
+        if (button) { e.preventDefault(); button.click(); }
+    });
 
     function hearts(left, max = 3) {
         $('hearts').innerHTML = Array.from({ length: max }, (_, i) => `<span class="${i < left ? '' : 'lost'}">❤️</span>`).join('');
@@ -130,7 +211,7 @@ const Kit = (() => {
                 <button class="level" data-level="${i}" aria-pressed="${i === level}">
                     <strong>${LEVEL_ICONS[i]} ${name}</strong><span>${totalOf(i)}/${STAGES * 3} ⭐</span>
                 </button>`).join('')}</div>
-            <p class="about">${game.text.about[level]}</p>
+            <div class="about"><p>${game.text.about[level]}</p><button class="btn" data-learn>📖 ${t.learn}</button></div>
             <div class="stages">${Array.from({ length: STAGES }, (_, i) => {
                 const got = starsOf(level, i), open = i === 0 || starsOf(level, i - 1) > 0 || got > 0;
                 return `<button class="stage ${(i + 1) % 5 === 0 ? 'boss' : ''}" data-stage="${i}" ${open ? '' : 'disabled'}
@@ -149,9 +230,20 @@ const Kit = (() => {
         $('back').setAttribute('aria-label', t.back);
         $('title').textContent = `${t.levels[level]} ${stage + 1}`;
         say(game.text.begin);
-        const begin = () => game.play(level, stage);
-        if (save.seen) begin();
-        else { save.seen = true; persist(); rules(begin); }
+        const begin = () => {
+            game.play(level, stage);
+            const news = game.lessons.news[`${level}.${stage}`];
+            if (news) say(`✨ ${rich(news)}`, 'hint');
+        };
+        // La leçon s'ouvre toute seule la première fois qu'un niveau est joué.
+        const learn = () => {
+            if (save.lessons[level]) return begin();
+            save.lessons[level] = true;
+            persist();
+            lesson(begin);
+        };
+        if (save.seen) learn();
+        else { save.seen = true; persist(); rules(learn); }
     }
 
     function finish({ stars, detail = '' }) {
@@ -188,7 +280,7 @@ const Kit = (() => {
     }
 
     function start(options) {
-        game = { ...options, text: options.text[lang] };
+        game = { ...options, text: options.text[lang], lessons: options.lessons[lang] };
         document.title = game.text.title;
         load();
         $('game').innerHTML = `
@@ -226,13 +318,14 @@ const Kit = (() => {
         $('home').onclick = (e) => {
             const l = e.target.closest('[data-level]'), s = e.target.closest('[data-stage]');
             if (l) { save.level = Number(l.dataset.level); persist(); showHome(); }
+            if (e.target.closest('[data-learn]')) lesson();
             if (s) { sound('tap'); play(Number(s.dataset.stage)); }
         };
         showHome();
     }
 
     return {
-        start, finish, lose, say, hearts, sound, rand, pick, shuffle, gcd, number, fraction, wait, calm, lang,
+        start, finish, lose, say, hearts, pad, sound, rand, pick, shuffle, gcd, number, fraction, wait, calm, lang,
         // Vrai pendant une fenêtre, un onglet caché ou une pause du minuteur parental.
         get paused() {
             const hub = parent !== window && parent.Hub ? parent.Hub.state : {};

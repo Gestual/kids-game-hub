@@ -106,3 +106,18 @@
     .mould-row, .mould.closed { min-height: 60px; }
     .zone-title { margin-bottom: 3px; font-size: .9rem; }
 }
+/* Téléphone à la verticale : tout doit tenir sans faire défiler */
+@media (max-width: 480px) and (orientation: portrait) {
+    #board { gap: 6px; padding: 8px; }
+    .order svg { width: 60px; height: 60px; }
+    .order .card { padding: 4px 14px; }
+    .order .card b.amount { font-size: 1.5rem; min-height: 46px; }
+    .mould { height: 58px; }
+    .mould-row, .mould.closed { min-height: 66px; }
+    .zone-title { margin-bottom: 3px; font-size: .92rem; }
+    .stock { gap: 6px; min-height: 0; }
+    .ingot { min-height: 56px; min-width: 44px; }
+    .ingot.crate { width: 54px; font-size: 1.1rem; }
+    .btn { padding: 8px 14px; font-size: 1rem; }
+    #tools { padding-top: 8px; gap: 7px; }
+}
