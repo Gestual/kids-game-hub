@@ -6,10 +6,6 @@ const Hub = {
         stars: 0,
         energy: 5,
         lang: 'en',
-        lastPlayTime: Date.now(),
-        continuousPlayMinutes: 0,
-        isResting: false,
-        restUntil: 0,
         currentBackground: 'forest',
         unlockedBackgrounds: ['forest'],
         unlockedCards: ['warrior'],
@@ -94,8 +90,6 @@ const Hub = {
             tab_cards: "Avatars",
             tab_acc: "Accessories",
             select_difficulty: "Select Difficulty",
-            rest_title: "Time to Rest! 🧘",
-            rest_msg: "You've played a lot. Take a 5-minute break to rest your eyes.",
             games: {
                 sudokids: "SudoKids",
                 wordsearch: "Word Search",
@@ -118,7 +112,7 @@ const Hub = {
                 food_truck: "Food Truck Tycoon",
                 detective: "Express Detective"
             },
-            admin: "Parent Panel 🔒",
+            admin: "Parent Panel",
             personalize_title: "Personalize"
         },
         fr: {
@@ -131,8 +125,6 @@ const Hub = {
             tab_bg: "Décors",
             tab_cards: "Avatars",
             tab_acc: "Accessoires",
-            rest_title: "Pause Gaming ! 🧘",
-            rest_msg: "Session intense ! Fais une pause de 5 minutes pour tes yeux.",
             games: {
                 sudokids: "SudoKids",
                 wordsearch: "Mots Mêlés",
@@ -155,7 +147,7 @@ const Hub = {
                 food_truck: "Food Truck Tycoon",
                 detective: "Détective Express"
             },
-            admin: "Espace Parents 🔒",
+            admin: "Espace Parents",
             select_difficulty: "Choisir la difficulté",
             personalize_title: "Personnaliser"
         },
@@ -169,8 +161,6 @@ const Hub = {
             tab_bg: "Fondos",
             tab_cards: "Avatars",
             tab_acc: "Accesorios",
-            rest_title: "¡Pausa Gaming! 🧘",
-            rest_msg: "¡Sesión intensa! Tómate 5 minutes de descanso para la vista.",
             games: {
                 sudokids: "SudoKids",
                 wordsearch: "Sopa de Letras",
@@ -193,7 +183,7 @@ const Hub = {
                 food_truck: "Food Truck Tycoon",
                 detective: "Detective Exprés"
             },
-            admin: "Panel de Padres 🔒",
+            admin: "Panel de Padres",
             select_difficulty: "Elegir Dificultad",
             personalize_title: "Personalizar"
         }
@@ -229,13 +219,11 @@ const Hub = {
         this.detectLanguage();
         this.renderHub();
         this.applyBackground();
-        this.checkAndResumeRest();
         this.startTimers();
         this.setupEventListeners();
         this.setupMessageListener();
         this.updateUI();
         this.rotateAds();
-        this.initPlayTimerUI();
         this.registerServiceWorker();
     },
 
@@ -372,6 +360,13 @@ const Hub = {
             this.checkUnlocks();
         });
 
+        // Keep changes saved from the parent panel in another tab
+        window.addEventListener('storage', (e) => {
+            if (e.key !== 'kids_hub_state') return;
+            this.loadState();
+            this.updateUI();
+        });
+
         // Event delegation for game launched
         document.getElementById('game-grid').addEventListener('click', (e) => {
             const card = e.target.closest('.game-card');
@@ -415,10 +410,6 @@ const Hub = {
         const t = this.translations[this.state.lang] || this.translations.en;
         if (this.state.energy <= 0) {
             this.showAlert(t.energy || "Energy", "No energy left! Wait for it to recharge.");
-            return;
-        }
-        if (this.state.isResting) {
-            this.showAlert(t.rest_title || "Rest Mode", t.rest_msg || "Rest time! Please wait.");
             return;
         }
 
@@ -473,12 +464,8 @@ const Hub = {
     },
 
     openAdmin() {
-        const password = prompt("Enter Parent Password:");
-        if (password === 'admin') {
-            window.location.href = 'admin/index.html';
-        } else if (password !== null) {
-            this.showAlert("Access Denied", "Wrong password!");
-        }
+        // Accès libre pour l'instant. Une question simple pour adultes pourra être posée ici.
+        window.location.href = 'admin/index.html';
     },
 
     showAlert(title, msg) {
@@ -814,45 +801,6 @@ const Hub = {
         }
     },
 
-    checkAndResumeRest() {
-        const enabled = localStorage.getItem('admin_enable_play_timer') !== 'false';
-        if (!enabled) {
-            this.state.isResting = false;
-            this.state.restUntil = 0;
-            const limitMinutes = parseInt(localStorage.getItem('admin_play_timer_minutes') || '10');
-            this.state.playTimeRemaining = limitMinutes * 60;
-            this.state.isPlayTimerPaused = false;
-            
-            const restScreen = document.getElementById('rest-message');
-            if (restScreen) restScreen.classList.add('hidden');
-            
-            const pauseOverlay = document.getElementById('play-paused-overlay');
-            if (pauseOverlay) pauseOverlay.classList.add('hidden');
-            
-            this.saveState();
-            return;
-        }
-
-        if (this.state.isResting) {
-            const now = Date.now();
-            if (this.state.restUntil && now < this.state.restUntil) {
-                const remaining = Math.ceil((this.state.restUntil - now) / 1000);
-                this.triggerRestSession(remaining);
-            } else {
-                this.state.isResting = false;
-                this.state.restUntil = 0;
-                const limitMinutes = parseInt(localStorage.getItem('admin_play_timer_minutes') || '10');
-                this.state.playTimeRemaining = limitMinutes * 60;
-                this.saveState();
-            }
-        } else {
-            if (this.state.playTimeRemaining === undefined || this.state.playTimeRemaining <= 0) {
-                const limitMinutes = parseInt(localStorage.getItem('admin_play_timer_minutes') || '10');
-                this.state.playTimeRemaining = limitMinutes * 60;
-            }
-        }
-    },
-
     startTimers() {
         // Energy recharge timer & Bedtime check
         setInterval(() => {
@@ -866,165 +814,11 @@ const Hub = {
 
         // Play time per game, shown in the parent panel
         setInterval(() => {
-            if (!this.currentGameId || document.hidden || this.state.isResting || this.state.isPlayTimerPaused) return;
+            if (!this.currentGameId || document.hidden) return;
             const seconds = this.state.playSeconds;
             seconds[this.currentGameId] = (seconds[this.currentGameId] || 0) + 1;
             if (seconds[this.currentGameId] % 5 === 0) this.saveState();
         }, 1000);
-
-        // Second-by-second Play Timer Countdown
-        setInterval(() => {
-            const enabled = localStorage.getItem('admin_enable_play_timer') !== 'false';
-            const control = document.getElementById('play-timer-control');
-            
-            if (!enabled) {
-                if (control) control.style.display = 'none';
-                return;
-            } else {
-                if (control) control.style.display = 'flex';
-            }
-
-            if (this.state.isResting) {
-                return;
-            }
-
-            if (this.state.isPlayTimerPaused) {
-                return;
-            }
-
-            if (this.state.playTimeRemaining === undefined) {
-                const limitMinutes = parseInt(localStorage.getItem('admin_play_timer_minutes') || '10');
-                this.state.playTimeRemaining = limitMinutes * 60;
-            }
-
-            if (this.state.playTimeRemaining > 0) {
-                this.state.playTimeRemaining--;
-                this.updatePlayTimerDisplay();
-                this.saveState();
-
-                if (this.state.playTimeRemaining <= 0) {
-                    this.triggerRestSession();
-                }
-            }
-        }, 1000);
-    },
-
-    triggerRestSession(timeLeft = 300) {
-        this.state.isResting = true;
-        
-        const now = Date.now();
-        if (!this.state.restUntil || this.state.restUntil <= now) {
-            this.state.restUntil = now + (timeLeft * 1000);
-        }
-        this.saveState();
-
-        const restScreen = document.getElementById('rest-message');
-        const timerEl = document.getElementById('break-timer');
-        if (restScreen) restScreen.classList.remove('hidden');
-
-        if (this.restInterval) {
-            clearInterval(this.restInterval);
-        }
-
-        const updateTimerDisplay = () => {
-            const mins = Math.floor(timeLeft / 60);
-            const secs = timeLeft % 60;
-            if (timerEl) {
-                timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-            }
-        };
-
-        updateTimerDisplay();
-
-        this.restInterval = setInterval(() => {
-            const enabled = localStorage.getItem('admin_enable_play_timer') !== 'false';
-            if (!enabled) {
-                clearInterval(this.restInterval);
-                this.state.isResting = false;
-                this.state.restUntil = 0;
-                const limitMinutes = parseInt(localStorage.getItem('admin_play_timer_minutes') || '10');
-                this.state.playTimeRemaining = limitMinutes * 60;
-                this.state.isPlayTimerPaused = false;
-                if (restScreen) restScreen.classList.add('hidden');
-                this.saveState();
-                this.updatePlayTimerDisplay();
-                return;
-            }
-
-            timeLeft--;
-            updateTimerDisplay();
-
-            if (timeLeft <= 0) {
-                clearInterval(this.restInterval);
-                this.state.isResting = false;
-                this.state.restUntil = 0;
-                const limitMinutes = parseInt(localStorage.getItem('admin_play_timer_minutes') || '10');
-                this.state.playTimeRemaining = limitMinutes * 60;
-                this.state.isPlayTimerPaused = false;
-                if (restScreen) restScreen.classList.add('hidden');
-                this.saveState();
-                this.updatePlayTimerDisplay();
-            }
-        }, 1000);
-    },
-
-    initPlayTimerUI() {
-        const overlay = document.getElementById('play-paused-overlay');
-        const pauseBtn = document.getElementById('play-timer-btn');
-        if (this.state.isPlayTimerPaused) {
-            if (overlay) overlay.classList.remove('hidden');
-            if (pauseBtn) pauseBtn.textContent = '▶️';
-        } else {
-            if (overlay) overlay.classList.add('hidden');
-            if (pauseBtn) pauseBtn.textContent = '⏸️';
-        }
-        this.updatePlayTimerDisplay();
-        
-        // Listen to storage events from other tabs (like the admin panel)
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'kids_hub_state' || e.key === 'admin_enable_play_timer' || e.key === 'admin_play_timer_minutes') {
-                this.loadState();
-                this.checkAndResumeRest();
-                this.updatePlayTimerDisplay();
-                this.initPlayTimerUI();
-            }
-        });
-    },
-
-    togglePlayTimerPause() {
-        this.state.isPlayTimerPaused = !this.state.isPlayTimerPaused;
-        const overlay = document.getElementById('play-paused-overlay');
-        const pauseBtn = document.getElementById('play-timer-btn');
-        
-        if (this.state.isPlayTimerPaused) {
-            if (overlay) overlay.classList.remove('hidden');
-            if (pauseBtn) pauseBtn.textContent = '▶️';
-        } else {
-            if (overlay) overlay.classList.add('hidden');
-            if (pauseBtn) pauseBtn.textContent = '⏸️';
-        }
-        this.saveState();
-    },
-
-    updatePlayTimerDisplay() {
-        const display = document.getElementById('play-timer-display');
-        if (!display) return;
-        
-        if (this.state.playTimeRemaining === undefined) {
-            const limitMinutes = parseInt(localStorage.getItem('admin_play_timer_minutes') || '10');
-            this.state.playTimeRemaining = limitMinutes * 60;
-        }
-        
-        const totalSecs = this.state.playTimeRemaining;
-        const mins = Math.floor(totalSecs / 60);
-        const secs = totalSecs % 60;
-        display.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        
-        if (totalSecs <= 60) {
-            display.style.color = '#ff0055';
-        } else {
-            display.style.color = '#00f2ff';
-        }
     },
 
     adoptPet() {

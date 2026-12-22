@@ -326,10 +326,7 @@ const Kit = (() => {
 
     return {
         start, finish, lose, say, hearts, pad, sound, rand, pick, shuffle, gcd, number, fraction, wait, calm, lang,
-        // Vrai pendant une fenêtre, un onglet caché ou une pause du minuteur parental.
-        get paused() {
-            const hub = parent !== window && parent.Hub ? parent.Hub.state : {};
-            return dialog.open || document.hidden || Boolean(hub.isPlayTimerPaused || hub.isResting);
-        }
+        // Vrai quand une fenêtre est ouverte ou l'onglet caché.
+        get paused() { return dialog.open || document.hidden; }
     };
 })();

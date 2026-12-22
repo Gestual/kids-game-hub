@@ -487,14 +487,19 @@ h2 {
 
 /* Admin Link */
 #admin-link {
-    font-size: 0.7rem;
-    color: var(--text-dark);
-    opacity: 0.5;
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     margin-top: 5px;
+    padding: 0 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: rgba(20, 24, 38, 0.85);
+    color: white;
+    font-size: 0.95rem;
+    text-decoration: none;
 }
 
-/* Anti-Overplay Screen */
 /* Game Container */
 #game-container {
     position: fixed;
@@ -535,36 +540,6 @@ h2 {
     width: 100%;
     flex: 1;
     border: none;
-}
-
-#rest-message {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.95);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
-.message-content {
-    text-align: center;
-    padding: 40px;
-}
-
-.message-content h2 {
-    font-family: var(--font-heading);
-    font-size: 3rem;
-    color: var(--accent);
-}
-
-#break-timer {
-    font-size: 4rem;
-    font-weight: bold;
-    margin-top: 20px;
 }
 
 .hidden {
