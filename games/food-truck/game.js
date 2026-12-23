@@ -80,7 +80,12 @@
     let t, level, stage, spec, day, index, cart, price, lives, scores, busy = false;
     const $ = (id) => document.getElementById(id);
     const cents = (n) => Math.round(n * 100) / 100;
-    const euro = (n) => `${Kit.number(cents(n), Number.isInteger(cents(n)) ? 0 : 2).replace('-', '−')}\u00a0€`;
+    const COLON = Kit.lang === 'fr' ? '\u00a0: ' : ': ';
+    // €3.50 en anglais, 3,50 € en français et en espagnol
+    const euro = (n) => {
+        const value = Kit.number(Math.abs(cents(n)), Number.isInteger(cents(n)) ? 0 : 2);
+        return `${n < 0 ? '−' : ''}${Kit.lang === 'en' ? `€${value}` : `${value}\u00a0€`}`;
+    };
     const amount = (n, unit) => `${Kit.number(Math.round(n * 100) / 100)} ${t.unit[unit]}`.trim();
     const need = (item, n) => item.q * n / day.serves;
     const packCost = (item, n) => cents(n * item.cost * (item.deal && n >= item.deal.from ? 1 - item.deal.off / 100 : 1));
@@ -172,7 +177,7 @@
     function render() {
         const [one, many] = t.foods[day.id];
         const table = spec.chart
-            ? `<div class="bars" role="img" aria-label="${day.prices.map((p) => `${euro(p.price)} : ${p.shown}`).join(', ')}">${day.prices.map((p) => `<div>${p.shown}<i style="height:${p.shown / Math.max(...day.prices.map((q) => q.shown)) * 44}px"></i>${euro(p.price)}</div>`).join('')}</div>`
+            ? `<div class="bars" role="img" aria-label="${day.prices.map((p) => `${euro(p.price)}${COLON}${p.shown}`).join(', ')}">${day.prices.map((p) => `<div>${p.shown}<i style="height:${p.shown / Math.max(...day.prices.map((q) => q.shown)) * 44}px"></i>${euro(p.price)}</div>`).join('')}</div>`
             : `<table><tr><th scope="row">${t.price}</th>${day.prices.map((p) => `<td>${euro(p.price)}</td>`).join('')}</tr><tr><th scope="row">👥</th>${day.prices.map((p) => `<td>${p.shown}</td>`).join('')}</tr></table>`;
         const info = day.info.map((i) => `<p>${i}</p>`).join('');
         const crowd = day.prices.length > 1 ? `<h2>${t.table}</h2>${table}${info}` : `<h2>${t.clients}</h2>${info || `<p><b>👥 ${day.clients}</b></p>`}`;
@@ -187,7 +192,7 @@
                     <div class="stepper"><button data-item="${i}" data-by="-1" aria-label="− ${t.items[item.name]}">−</button><output id="n${i}"></output><button data-item="${i}" data-by="1" aria-label="+ ${t.items[item.name]}">+</button></div></div>`).join('')}
                 <h2 style="margin-top:10px">${day.prices.length > 1 ? t.price : t.fixed(euro(day.prices[0].price))}</h2>
                 ${day.prices.length > 1 ? `<div class="prices">${day.prices.map((p, i) => `<button data-price="${i}">${euro(p.price)}</button>`).join('')}</div>` : ''}</section></div>`;
-        $('tools').innerHTML = `<span>${t.day(index + 1, DAYS)}</span><span>${t.cost} : <b id="cost"></b></span><button class="btn go" data-open>🚚 ${t.open}</button>`;
+        $('tools').innerHTML = `<span>${t.day(index + 1, DAYS)}</span><span>${t.cost}${COLON}<b id="cost"></b></span><button class="btn go" data-open>🚚 ${t.open}</button>`;
         update();
     }
 

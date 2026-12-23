@@ -330,7 +330,7 @@ window.NIL_COUNTRIES = [
         name: { en: "Malaysia", fr: "Malaisie", es: "Malasia" },
         capital: { en: "Kuala Lumpur", fr: "Kuala Lumpur", es: "Kuala Lumpur" },
         monument: { en: "Petronas Towers", fr: "Tours Petronas", es: "Torres Petronas" },
-        fact: { en: "Contains some of the oldest rainforests.", fr: "Rengorge des plus anciennes forêts tropicales.", es: "Contiene algunas de las selvas más antiguas." }
+        fact: { en: "Contains some of the oldest rainforests.", fr: "Regorge de très anciennes forêts tropicales.", es: "Contiene algunas de las selvas más antiguas." }
     },
     {
         id: 'sg',
@@ -696,7 +696,7 @@ window.NIL_COUNTRIES = [
         id: 'us',
         continent: 'North America',
         latlng: [38, -97],
-        name: { en: "USA", fr: "USA", es: "EE.UU." },
+        name: { en: "USA", fr: "États-Unis", es: "EE.UU." },
         capital: { en: "Washington D.C.", fr: "Washington D.C.", es: "Washington D.C." },
         monument: { en: "Statue of Liberty", fr: "Statue de la Liberté", es: "Estatua de la Libertad" },
         fact: { en: "Invented the airplane and chocolate chip cookies.", fr: "A inventé l'avion et les cookies.", es: "Inventó el avión y las galletas con chispas de chocolate." }

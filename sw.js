@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kids-game-hub-v10';
+const CACHE_NAME = 'kids-game-hub-v12';
 const ASSETS = [
   '/',
   '/index.html',

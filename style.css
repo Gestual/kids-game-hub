@@ -449,27 +449,21 @@ h2 {
     color: #000;
 }
 
-/* Ad Banner Slot */
-#ad-banner {
+/* Tips at the bottom of the hub */
+#tip-banner {
     width: 100%;
-    min-height: 80px;
-    background: white;
-    padding: 15px;
+    min-height: 48px;
+    padding: 8px 15px;
     text-align: center;
     border-top: 5px solid var(--accent);
     font-family: var(--font-heading);
-    font-size: 1.2rem;
-    color: white;
+    font-size: 1rem;
+    color: #1b2033;
     transition: background-color 0.5s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-}
-
-#ad-placeholder {
-    width: 90%;
-    max-width: 600px;
 }
 
 /* Admin Link */

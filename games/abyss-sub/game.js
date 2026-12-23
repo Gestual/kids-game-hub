@@ -42,7 +42,8 @@
     const round = (n) => Math.round(n * 10000) / 10000;
     const num = (n) => Kit.number(round(n)).replace('-', '−');
     const par = (n) => (n < 0 ? `(${num(n)})` : num(n));
-    const point = (p) => `(${num(p.x)} ; ${num(p.y)})`;
+    const AND = Kit.lang === 'en' ? ',' : ' ;'; // (2, −3) en anglais, (2 ; −3) quand la virgule est décimale
+    const point = (p) => `(${num(p.x)}${AND} ${num(p.y)})`;
 
     // Droite : bornes, pas des graduations, pas des étiquettes, pas des valeurs demandées.
     const L = (min, max, tick, label, step, ask = 'plain') => ({ min, max, tick, label, step, ask });
@@ -90,7 +91,7 @@
                 g = { x: draw(-cfg.size, cfg.size), y: draw(-cfg.size, cfg.size) };
                 if (g.x === g.y || !g.x || !g.y) continue;
                 const ex = expressionFor(g.x, cfg.ask, cfg.size), ey = expressionFor(g.y, cfg.ask, cfg.size);
-                g.html = `<span class="axis">(${ex.html} ;</span> <span class="axis">${ey.html})</span>`;
+                g.html = `<span class="axis">(${ex.html}${AND}</span> <span class="axis">${ey.html})</span>`;
                 g.calc = ex.calc || ey.calc;
             } else {
                 const v = draw(cfg.min, cfg.max);

@@ -129,7 +129,18 @@ const Hub = {
             level_up_msg: (coins) => `+${coins} 💰 for the shop`,
             cancel: "Cancel",
             focus_title: "Focus bonus!",
-            focus_msg: "XP and coins are doubled in this game."
+            focus_msg: "XP and coins are doubled in this game.",
+            easy: "Easy 😊",
+            medium: "Medium 😎",
+            hard: "Hard 🦁",
+            bedtime_title: "Time for bed!",
+            bedtime_msg: (time) => `The games open again at ${time}. Good night! 🌙`,
+            tips: [
+                "🌟 A little practice every day makes you stronger!",
+                "🧠 Wrong answer? It is a clue for the next try.",
+                "🍎 A break and a snack recharge your brain too!",
+                "⭐ Win stars to open new games!"
+            ]
         },
         fr: {
             title: "Gamer Hub",
@@ -143,19 +154,19 @@ const Hub = {
             tab_acc: "Accessoires",
             games: {
                 sudokids: "SudoKids",
-                wordsearch: "Mots Mêlés",
+                wordsearch: "Mots mêlés",
                 hero_calculus: "Calcul Héros",
                 nonogram: "Nonogramme",
                 2048: "Défi 2048",
                 memory: "Mémory Pro",
-                crack_the_code: "Crack the Code",
+                crack_the_code: "Perce le code",
                 pixel_art: "Pixel Art",
                 little_merchant: "La Marchande",
                 where_is_nil: "Où est Nil ?",
                 monster_chef: "Chaudron Magique",
-                target_sum: "Le Compte Est Bon",
+                target_sum: "Le compte est bon",
                 coding_adventure: "Aventure Code",
-                music_maker: "Bac à Sable Beat",
+                music_maker: "Bac à sable Beat",
                 multiple_hunters: "Chasseurs de multiples",
                 fraction_forge: "La Forge des fractions",
                 dragon_scale: "La Balance du dragon",
@@ -174,7 +185,18 @@ const Hub = {
             level_up_msg: (coins) => `+${coins} 💰 pour la boutique`,
             cancel: "Annuler",
             focus_title: "Bonus Focus !",
-            focus_msg: "L'XP et les pièces sont doublées dans ce jeu."
+            focus_msg: "L'XP et les pièces sont doublées dans ce jeu.",
+            easy: "Facile 😊",
+            medium: "Moyen 😎",
+            hard: "Difficile 🦁",
+            bedtime_title: "C'est l'heure de dormir !",
+            bedtime_msg: (time) => `Les jeux rouvrent à ${time}. Bonne nuit ! 🌙`,
+            tips: [
+                "🌟 Un peu d'entraînement chaque jour rend plus fort !",
+                "🧠 Une erreur ? C'est un indice pour le prochain essai.",
+                "🍎 Une pause et un goûter rechargent aussi ton cerveau !",
+                "⭐ Gagne des étoiles pour ouvrir de nouveaux jeux !"
+            ]
         },
         es: {
             title: "Gamer Hub",
@@ -188,19 +210,19 @@ const Hub = {
             tab_acc: "Accesorios",
             games: {
                 sudokids: "SudoKids",
-                wordsearch: "Sopa de Letras",
+                wordsearch: "Sopa de letras",
                 hero_calculus: "Cálculo Héroe",
                 nonogram: "Nonograma",
                 2048: "Reto 2048",
                 memory: "Emparejar Pro",
-                crack_the_code: "Descifrar el Código",
+                crack_the_code: "Descifrar el código",
                 pixel_art: "Pixel Art",
                 little_merchant: "La Tiendita",
                 where_is_nil: "¿Dónde está Nil?",
                 monster_chef: "Caldero Mágico",
-                target_sum: "Suma Objetivo",
+                target_sum: "Suma objetivo",
                 coding_adventure: "Aventura Código",
-                music_maker: "Caja de Ritmos",
+                music_maker: "Caja de ritmos",
                 multiple_hunters: "Cazadores de múltiplos",
                 fraction_forge: "La Forja de fracciones",
                 dragon_scale: "La Balanza del dragón",
@@ -219,7 +241,18 @@ const Hub = {
             level_up_msg: (coins) => `+${coins} 💰 para la tienda`,
             cancel: "Cancelar",
             focus_title: "¡Bonus Focus!",
-            focus_msg: "La XP y las monedas se duplican en este juego."
+            focus_msg: "La XP y las monedas se duplican en este juego.",
+            easy: "Fácil 😊",
+            medium: "Medio 😎",
+            hard: "Difícil 🦁",
+            bedtime_title: "¡Hora de dormir!",
+            bedtime_msg: (time) => `Los juegos vuelven a abrir a las ${time}. ¡Buenas noches! 🌙`,
+            tips: [
+                "🌟 ¡Un poco de práctica cada día te hace más fuerte!",
+                "🧠 ¿Un error? Es una pista para el próximo intento.",
+                "🍎 ¡Una pausa y una merienda también recargan tu cerebro!",
+                "⭐ ¡Gana estrellas para abrir juegos nuevos!"
+            ]
         }
     },
 
@@ -258,7 +291,7 @@ const Hub = {
         this.setupEventListeners();
         this.setupMessageListener();
         this.updateUI();
-        this.rotateAds();
+        this.rotateTips();
         this.registerServiceWorker();
     },
 
@@ -336,23 +369,20 @@ const Hub = {
         this.checkAchievements();
     },
 
-    ads: [
-        { text: "🌟 Play and Learn every day!", bg: "#FF92AD" },
-        { text: "🚀 Discover new worlds in Space!", bg: "#4D96FF" },
-        { text: "🍎 Healthy snacks give you more energy!", bg: "#6BCB77" },
-        { text: "🎨 Color your imagination!", bg: "#FFD93D" }
-    ],
+    tipColors: ['#ffb3c7', '#9cc6ff', '#a5e3ac', '#ffe27a'],
+    tipIndex: 0,
 
-    rotateAds() {
-        const banner = document.getElementById('ad-banner');
-        if (!banner) return;
-        let i = 0;
+    showTip() {
+        const banner = document.getElementById('tip-banner');
+        banner.textContent = this.text(this.translations).tips[this.tipIndex];
+        banner.style.backgroundColor = this.tipColors[this.tipIndex];
+    },
+
+    rotateTips() {
         setInterval(() => {
-            const ad = this.ads[i];
-            banner.textContent = ad.text;
-            banner.style.backgroundColor = ad.bg;
-            i = (i + 1) % this.ads.length;
-        }, 10000); // Rotate every 10s
+            this.tipIndex = (this.tipIndex + 1) % this.tipColors.length;
+            this.showTip();
+        }, 10000);
     },
 
     loadState() {
@@ -680,6 +710,8 @@ const Hub = {
             document.querySelectorAll('[data-i18n]').forEach((el) => {
                 el.textContent = t[el.dataset.i18n];
             });
+            document.documentElement.lang = this.state.lang;
+            this.showTip();
         }
     },
 
@@ -776,6 +808,7 @@ const Hub = {
         const lockOverlay = document.getElementById('bedtime-lock-overlay');
         if (isBedtime) {
             if (!lockOverlay) {
+                const t = this.text(this.translations);
                 const overlay = document.createElement('div');
                 overlay.id = 'bedtime-lock-overlay';
                 overlay.style.position = 'fixed';
@@ -795,8 +828,8 @@ const Hub = {
                 
                 overlay.innerHTML = `
                     <div style="font-size: 6rem; margin-bottom: 20px; animation: bounce 3s infinite;">💤</div>
-                    <h1 style="font-size: 3rem; color: #ff0055; text-shadow: 0 0 15px rgba(255,0,85,0.4); margin: 0 0 10px;">Bedtime Lock Active!</h1>
-                    <p style="font-family: 'Fredoka', sans-serif; font-size: 1.2rem; color: #aaa; max-width: 400px; padding: 0 20px; margin: 0;">Time to rest and go to sleep. The hub will unlock at ${bedtimeEnd}. Good night! 🌙</p>
+                    <h1 style="font-size: 3rem; color: #ff0055; text-shadow: 0 0 15px rgba(255,0,85,0.4); margin: 0 0 10px;">${t.bedtime_title}</h1>
+                    <p style="font-family: 'Fredoka', sans-serif; font-size: 1.2rem; color: #aaa; max-width: 400px; padding: 0 20px; margin: 0;">${t.bedtime_msg(bedtimeEnd)}</p>
                 `;
                 document.body.appendChild(overlay);
             }

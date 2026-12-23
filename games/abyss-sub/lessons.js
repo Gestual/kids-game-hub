@@ -58,9 +58,9 @@ const LESSONS = {
             },
             {
                 goal: 'Use negative numbers and read coordinates.',
-                problem: 'Find <b>−7</b>, then the point <b>(2 ; −3)</b>',
-                steps: ['0 is the surface. −7 is 7 below the surface.', '−7 is lower than −3, so it is smaller.', 'For (2 ; −3), start at 0. The first number is read across: go to 2, to the right.', 'The second is read up or down: go down 3.'],
-                ask: 'How do you get to (−4 ; 3) from 0?',
+                problem: 'Find <b>−7</b>, then the point <b>(2, −3)</b>',
+                steps: ['0 is the surface. −7 is 7 below the surface.', '−7 is lower than −3, so it is smaller.', 'For (2, −3), start at 0. The first number is read across: go to 2, to the right.', 'The second is read up or down: go down 3.'],
+                ask: 'How do you get to (−4, 3) from 0?',
                 options: [['4 left, 3 up', 'Yes: negative means left, then go up.'], ['3 right, 4 down', 'You swapped the two numbers. Start by going across.'], ['4 right, 3 up', 'Look at the sign: −4 is to the left of 0.']]
             },
             {
