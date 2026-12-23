@@ -1,504 +1,208 @@
-const urlParams = new URLSearchParams(window.location.search);
-let lang = urlParams.get('lang');
-if (!lang && window.parent && window.parent.Hub) {
-    lang = window.parent.Hub.state.lang;
-}
-lang = lang || 'en';
-
-const translations = {
-    en: {
-        loading: "Loading...",
-        arrived_in: "Arrived in",
-        where_did: "Where did Nil go?",
-        airport: "🛫 Airport",
-        museum: "🏛️ Museum",
-        cafe: "☕ Cafe",
-        flight_comp: "FLIGHT COMPUTER",
-        search: "Search country...",
-        cancel: "Cancel",
-        got_it: "Got it!",
-        win_title: "YOU CAUGHT HER! 🏆",
-        win_msg: "Amazing detective work! You tracked Nil around the world and successfully learned your geography!",
-        wrong_title: "DEAD END ❌",
-        wrong_msg: "Nil was never here! You lost her trail. Let's return to the last known location.",
-        clue_airport: "A pilot said she bought a ticket to a country in {continent}.",
-        clue_museum: "She asked for a map to find the {monument}.",
-        clue_cafe: "A barista heard her talking about {capital}.",
-        clue_fact: "Someone overheard her saying: '{fact}'",
-        no_clue: "Nobody here saw anything useful...",
-        nil_leaving: "You saw a plane leaving! Nil just escaped to another country!"
-    },
-    fr: {
-        loading: "Chargement...",
-        arrived_in: "Arrivé en",
-        where_did: "Où est allée Nil ?",
-        airport: "🛫 Aéroport",
-        museum: "🏛️ Musée",
-        cafe: "☕ Café",
-        flight_comp: "ORDINATEUR DE VOL",
-        search: "Rechercher un pays...",
-        cancel: "Annuler",
-        got_it: "Compris !",
-        win_title: "TU L'AS ATTRAPÉE ! 🏆",
-        win_msg: "Travail de détective incroyable ! Tu as traqué Nil à travers le monde !",
-        wrong_title: "IMPASSE ❌",
-        wrong_msg: "Nil n'est jamais venue ici ! Tu as perdu sa trace. Retour à la dernière position.",
-        clue_airport: "Un pilote a dit qu'elle partait pour le continent : {continent}.",
-        clue_museum: "Elle a demandé une carte pour trouver : {monument}.",
-        clue_cafe: "Un serveur l'a entendue parler de la ville de : {capital}.",
-        clue_fact: "Quelqu'un l'a entendue dire : '{fact}'",
-        no_clue: "Personne ici n'a rien vu d'utile...",
-        nil_leaving: "Tu as vu un avion partir ! Nil vient de s'échapper vers un autre pays !"
-    },
-    es: {
-        loading: "Cargando...",
-        arrived_in: "Llegó a",
-        where_did: "¿A dónde fue Nil?",
-        airport: "🛫 Aeropuerto",
-        museum: "🏛️ Museo",
-        cafe: "☕ Cafetería",
-        flight_comp: "COMPUTADORA DE VUELO",
-        search: "Buscar país...",
-        cancel: "Cancelar",
-        got_it: "¡Entendido!",
-        win_title: "¡LA ATRAPASTE! 🏆",
-        win_msg: "¡Increíble trabajo de detective! ¡Rastreaste a Nil por todo el mundo!",
-        wrong_title: "CALLEJÓN SIN SALIDA ❌",
-        wrong_msg: "¡Nil nunca estuvo aquí! Perdiste su rastro. Volvamos a la última ubicación.",
-        clue_airport: "Un piloto dijo que compró un boleto a un país en {continent}.",
-        clue_museum: "Pidió un mapa para encontrar: {monument}.",
-        clue_cafe: "Un camarero la escuchó hablar sobre: {capital}.",
-        clue_fact: "Alguien la escuchó decir: '{fact}'",
-        no_clue: "Nadie aquí vio nada útil...",
-        nil_leaving: "¡Viste salir un avión! ¡Nil acaba de escapar a otro país!"
-    }
-};
-
-const t = translations[lang] || translations.en;
-
-const HubAPI = {
-    addXP(amount) {
-        if (window.parent && window.parent.Hub) {
-            window.parent.postMessage({ type: 'addXP', amount: amount }, '*');
+// Où est Nil ? : suivre Nil de pays en pays grâce aux indices, sur une carte du monde.
+(() => {
+    const TEXT = {
+        fr: {
+            title: 'Où est Nil ?', begin: 'Interroge les témoins, puis choisis le pays où Nil est partie.',
+            rules: ['Nil voyage de pays en pays. Elle a toujours une étape d\'avance sur toi !', 'À chaque arrêt, interroge les témoins à l\'aéroport, au musée et au café.', 'Trouve de quel pays ils parlent, puis ouvre la carte et choisis ta destination.', 'Suis sa trace jusqu\'au cinquième pays pour la rattraper.'],
+            arrived: 'Tu es ici', stop: (n) => `Pays ${n} sur 5`, airport: 'Aéroport', museum: 'Musée', cafe: 'Café', map: 'Carte et vols', back: 'Retour à l\'enquête', search: 'Chercher un pays…', none: 'Aucun pays trouvé.', fly: 'Décoller', capital: 'Capitale',
+            pickPlace: 'Touche un repère sur la carte ou cherche un pays par son nom.', flying: (n) => `En route vers : ${n}…`, already: 'Tu es déjà dans ce pays. Nil est partie ailleurs !',
+            clueAirport: (c, f) => `✈️ Un pilote : « Elle partait vers ce continent : ${c}. On m'a dit une chose sur ce pays : ${f} »`, clueMuseum: (m) => `🏛️ La guide : « Elle voulait absolument voir ceci : ${m}. »`, clueCafe: (c) => `☕ Le serveur : « Elle parlait sans arrêt de cette ville : ${c}. »`,
+            right: 'Bonne piste ! Nil vient de repartir en avion. Continue !', wrongTitle: 'Fausse piste', wrong: (n) => `Nil n'est jamais passée ici (${n}). Tu reviens au dernier pays où on l'a vue.`, retry: 'Reprendre l\'enquête',
+            win: 'Tu as rattrapé Nil !', detail: (n) => `Elle se cachait ici : ${n}. Beau travail de détective !`, hint: (c, l) => `Cherche sur ce continent : ${c}. Le nom du pays commence par « ${l} ».`,
+            continents: { Africa: 'Afrique', Asia: 'Asie', Europe: 'Europe', 'North America': 'Amérique du Nord', 'South America': 'Amérique du Sud', Oceania: 'Océanie' }
+        },
+        en: {
+            title: 'Where is Nil?', begin: 'Question the witnesses, then pick the country Nil went to.',
+            rules: ['Nil travels from country to country. She is always one step ahead of you!', 'At each stop, question the witnesses at the airport, the museum and the café.', 'Work out which country they mean, then open the map and pick your destination.', 'Follow her trail to the fifth country to catch her.'],
+            arrived: 'You are here', stop: (n) => `Country ${n} of 5`, airport: 'Airport', museum: 'Museum', cafe: 'Café', map: 'Map and flights', back: 'Back to the case', search: 'Search for a country…', none: 'No country found.', fly: 'Take off', capital: 'Capital',
+            pickPlace: 'Tap a pin on the map or search for a country by name.', flying: (n) => `On the way to ${n}…`, already: 'You are already in this country. Nil has gone somewhere else!',
+            clueAirport: (c, f) => `✈️ A pilot: "She was heading for this continent: ${c}. I was told something about that country: ${f}"`, clueMuseum: (m) => `🏛️ The guide: "She really wanted to see this: ${m}."`, clueCafe: (c) => `☕ The waiter: "She kept talking about this city: ${c}."`,
+            right: 'Right track! Nil has just flown off again. Keep going!', wrongTitle: 'Wrong track', wrong: (n) => `Nil was never here (${n}). You go back to the last country where she was seen.`, retry: 'Back to the case',
+            win: 'You caught Nil!', detail: (n) => `She was hiding here: ${n}. Great detective work!`, hint: (c, l) => `Look on this continent: ${c}. The country's name starts with "${l}".`,
+            continents: { Africa: 'Africa', Asia: 'Asia', Europe: 'Europe', 'North America': 'North America', 'South America': 'South America', Oceania: 'Oceania' }
+        },
+        es: {
+            title: '¿Dónde está Nil?', begin: 'Pregunta a los testigos y elige el país al que fue Nil.',
+            rules: ['Nil viaja de país en país. ¡Siempre va un paso por delante!', 'En cada parada, pregunta a los testigos del aeropuerto, del museo y de la cafetería.', 'Descubre de qué país hablan, abre el mapa y elige tu destino.', 'Sigue su rastro hasta el quinto país para atraparla.'],
+            arrived: 'Estás aquí', stop: (n) => `País ${n} de 5`, airport: 'Aeropuerto', museum: 'Museo', cafe: 'Cafetería', map: 'Mapa y vuelos', back: 'Volver al caso', search: 'Buscar un país…', none: 'Ningún país encontrado.', fly: 'Despegar', capital: 'Capital',
+            pickPlace: 'Toca un punto del mapa o busca un país por su nombre.', flying: (n) => `Rumbo a: ${n}…`, already: 'Ya estás en este país. ¡Nil se fue a otro lugar!',
+            clueAirport: (c, f) => `✈️ Un piloto: «Iba hacia este continente: ${c}. Me contaron algo de ese país: ${f}»`, clueMuseum: (m) => `🏛️ La guía: «Quería ver esto a toda costa: ${m}.»`, clueCafe: (c) => `☕ El camarero: «No paraba de hablar de esta ciudad: ${c}.»`,
+            right: '¡Buena pista! Nil acaba de irse en avión. ¡Sigue!', wrongTitle: 'Pista falsa', wrong: (n) => `Nil nunca estuvo aquí (${n}). Vuelves al último país donde la vieron.`, retry: 'Seguir investigando',
+            win: '¡Has atrapado a Nil!', detail: (n) => `Se escondía aquí: ${n}. ¡Gran trabajo de detective!`, hint: (c, l) => `Busca en este continente: ${c}. El nombre del país empieza por «${l}».`,
+            continents: { Africa: 'África', Asia: 'Asia', Europe: 'Europa', 'North America': 'América del Norte', 'South America': 'América del Sur', Oceania: 'Oceanía' }
         }
-    },
-    complete(xp) {
-        if (window.parent && window.parent.Hub) {
-            window.parent.postMessage({ type: 'game_complete', xp: xp }, '*');
-        }
-    },
-    close() {
-        if (window.parent && window.parent.Hub) {
-            window.parent.postMessage({ type: 'closeGame' }, '*');
-        } else {
-            console.log("Close game requested");
-        }
-    }
-};
+    };
+    const t = TEXT[Kit.lang];
+    const STOPS = 5;
+    // Une couleur de repère par continent
+    const COLORS = { Africa: '#ffb627', Asia: '#ff6b8b', Europe: '#7a6bff', 'North America': '#ff8a3c', 'South America': '#1f9d6b', Oceania: '#26b7c9' };
+    const LAND = ['#a8dc84', '#c5e58c', '#8fd19a', '#e8dd92', '#b7d97a'];
+    const COUNTRIES = [...window.NIL_COUNTRIES].sort((a, b) => a.name[Kit.lang].localeCompare(b.name[Kit.lang], Kit.lang));
+    const $ = (id) => document.getElementById(id);
+    const nameOf = (country) => country.name[Kit.lang];
+    const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-const Game = {
-    countries: [],
-    route: [],
-    currentStep: 0,
-    maxSteps: 5,
-    currentCountry: null,
-    nextCountry: null,
-    cluesFound: {},
-    worldMapInstance: null,
-    flightMapInstance: null,
+    let route, step, asked, photo, map, flying, round = 0; // asked : témoins déjà interrogés
 
-    init() {
-        if (window.NIL_COUNTRIES && window.NIL_COUNTRIES.length > 0) {
-            this.countries = window.NIL_COUNTRIES;
-            this.setupUI();
-            this.startRound();
-        } else {
-            document.getElementById('feedback-title').textContent = "ERROR";
-            document.getElementById('feedback-msg').textContent = "Database failed to load.";
-            document.getElementById('feedback-modal').classList.remove('hidden');
-        }
-    },
+    const CLUES = {
+        airport: { icon: '🛫', text: (c) => t.clueAirport(t.continents[c.continent], c.fact[Kit.lang]) },
+        museum: { icon: '🏛️', text: (c) => t.clueMuseum(c.monument[Kit.lang]) },
+        cafe: { icon: '☕', text: (c) => t.clueCafe(c.capital[Kit.lang]) }
+    };
 
-    setupUI() {
-        // Translation bindings
-        document.getElementById('fc-title').textContent = t.flight_comp;
-        document.querySelector('.cancel-btn').textContent = t.cancel;
-        document.querySelector('.ok-btn').textContent = t.got_it;
-        document.getElementById('country-search').placeholder = t.search;
-
-        document.getElementById('btn-open-computer').textContent = t.flight_comp + " ✈️";
-        const clueBtns = document.querySelectorAll('.clue-btn');
-        clueBtns[0].textContent = t.airport;
-        clueBtns[1].textContent = t.museum;
-        clueBtns[2].textContent = t.cafe;
-        document.querySelector('#investigate-panel h3').textContent = t.where_did;
-
-        document.getElementById('btn-open-computer').onclick = () => this.openFlightComputer();
-        document.getElementById('btn-open-map').onclick = () => this.openWorldMap();
-        document.getElementById('btn-feedback-ok').onclick = () => this.handleFeedbackOk();
-    },
-
-    startRound() {
-        this.route = [];
-        this.currentStep = 0;
-
-        // Pick 5 unique random countries
-        let shuffled = [...this.countries].sort(() => 0.5 - Math.random());
-        this.route = shuffled.slice(0, this.maxSteps);
-
-        this.arriveInCountry();
-    },
-
-    arriveInCountry() {
-        this.currentCountry = this.route[this.currentStep];
-        this.nextCountry = this.route[this.currentStep + 1]; // Null if it's the 5th (win)
-
-        this.cluesFound = {};
-
-        // Reset UI
-        document.getElementById('country-name-display').textContent = this.currentCountry.name[lang];
-        document.getElementById('inv-fact').textContent = this.currentCountry.fact[lang];
-        document.getElementById('current-location').textContent = this.currentCountry.name[lang];
-        document.getElementById('tracks-count').textContent = `${this.currentStep}/${this.maxSteps}`;
-        document.getElementById('clues-container').innerHTML = '';
-
-        const btns = document.querySelectorAll('.clue-btn');
-        btns.forEach(b => b.removeAttribute('disabled'));
-
-        this.loadDestinationImage();
-
-        // If it's the last step, win immediately
-        if (this.currentStep === this.maxSteps - 1) {
-            this.triggerWin();
-        }
-    },
-
-    investigate(locationType) {
-        if (!this.nextCountry) return; // Should not happen
-
-        let clue = "";
-
-        const continentNames = {
-            'Africa': { en: 'Africa', fr: 'Afrique', es: 'África' },
-            'Asia': { en: 'Asia', fr: 'Asie', es: 'Asia' },
-            'Europe': { en: 'Europe', fr: 'Europe', es: 'Europa' },
-            'North America': { en: 'North America', fr: 'Amérique du Nord', es: 'América del Norte' },
-            'South America': { en: 'South America', fr: 'Amérique du Sud', es: 'América del Sur' },
-            'Oceania': { en: 'Oceania', fr: 'Océanie', es: 'Oceanía' },
-            'Antarctica': { en: 'Antarctica', fr: 'Antarctique', es: 'Antártida' }
+    // --- Enquête dans le pays ---
+    function showPlace() {
+        closeMap();
+        const here = route[step];
+        $('board').innerHTML = `<div class="place">
+            <section class="report panel">
+                <div class="arrival"><img src="https://flagcdn.com/w160/${here.id.toLowerCase()}.png" alt=""><h2><small>📍 ${t.arrived} · ${t.stop(step + 1)}</small>${nameOf(here)}</h2></div>
+                <p>${here.fact[Kit.lang]}</p>
+                <ul class="clues">${asked.map((id) => `<li>${CLUES[id].text(route[step + 1])}</li>`).join('')}</ul>
+            </section>
+            <img class="nil" src="assets/nil.webp" alt=""></div>`;
+        // Sans réseau, le drapeau est remplacé par celui du système.
+        $('board').querySelector('.arrival img').onerror = ({ target }) => {
+            const flag = document.createElement('span');
+            flag.className = 'emoji';
+            flag.textContent = String.fromCodePoint(...[...here.id.toUpperCase()].map((c) => 127397 + c.charCodeAt()));
+            target.replaceWith(flag);
         };
+        $('board').style.backgroundImage = photo ? `url("${photo}")` : '';
+        $('tools').innerHTML = `${Object.entries(CLUES).map(([id, { icon }]) => `<button class="btn" data-ask="${id}"${asked.includes(id) ? ' disabled' : ''}>${icon} ${t[id]}</button>`).join('')}
+            <button class="btn go" data-map>🗺️ ${t.map}</button>`;
+    }
 
-        if (locationType === 'airport') {
-            const translatedContinent = continentNames[this.nextCountry.continent] ? continentNames[this.nextCountry.continent][lang] : this.nextCountry.continent;
-            clue = t.clue_airport.replace('{continent}', translatedContinent);
-            // Also append a fact to airport to give more info
-            clue += " " + t.clue_fact.replace('{fact}', this.nextCountry.fact[lang]);
-        } else if (locationType === 'museum') {
-            clue = t.clue_museum.replace('{monument}', this.nextCountry.monument[lang]);
-        } else if (locationType === 'cafe') {
-            clue = t.clue_cafe.replace('{capital}', this.nextCountry.capital[lang]);
-        }
+    const loads = (url) => new Promise((done) => {
+        const image = new Image();
+        image.onload = () => done(true);
+        image.onerror = () => done(false);
+        image.src = url;
+    });
 
-        // Disable button
-        const btns = document.querySelectorAll('.clue-btn');
-        if (locationType === 'airport') btns[0].setAttribute('disabled', 'true');
-        if (locationType === 'museum') btns[1].setAttribute('disabled', 'true');
-        if (locationType === 'cafe') btns[2].setAttribute('disabled', 'true');
-
-        const clueEl = document.createElement('div');
-        clueEl.className = 'clue-text';
-        clueEl.textContent = clue;
-        document.getElementById('clues-container').appendChild(clueEl);
-    },
-
-    async loadDestinationImage() {
-        const imgContainer = document.getElementById('dest-image-container');
-        const imgEl = document.getElementById('dest-image');
-        imgContainer.classList.remove('hidden');
-        imgEl.style.display = 'none';
-
-        let spinner = document.getElementById('img-spinner');
-        if (!spinner) {
-            spinner = document.createElement('div');
-            spinner.id = 'img-spinner';
-            spinner.className = 'loading-spinner';
-            spinner.textContent = '🌍';
-            imgContainer.appendChild(spinner);
-        }
-        spinner.style.display = 'block';
-
-        imgContainer.style.background = `linear-gradient(to bottom, #56CCF2, #2F80ED)`; // default while loading
-
-        let bgUrl = null;
-
-        // 1. Try to fetch Wikipedia summary for the monument
-        const monumentName = this.currentCountry.monument.en.replace(/ /g, '_');
-        try {
-            const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(monumentName)}`);
-            if (res.ok) {
-                const data = await res.json();
-                if (data.originalimage && data.originalimage.source) {
-                    bgUrl = data.originalimage.source;
-                } else if (data.thumbnail && data.thumbnail.source) {
-                    // some articles only have thumbnails
-                    bgUrl = data.thumbnail.source;
-                }
-            }
-        } catch (e) {
-            console.warn("Wiki API failed for monument", e);
-        }
-
-        // 2. Fallback to capital if the monument lacks an image or fails
-        if (!bgUrl) {
-            const capitalName = this.currentCountry.capital.en.replace(/ /g, '_');
+    // Photo du monument (ou de la capitale) sur Wikipédia ; sinon le décor dessiné reste en place.
+    async function loadPhoto() {
+        photo = null;
+        const here = route[step], current = round;
+        for (const page of [here.monument.en, here.capital.en]) {
             try {
-                const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(capitalName)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.originalimage && data.originalimage.source) {
-                        bgUrl = data.originalimage.source;
-                    }
+                const answer = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page.replace(/ /g, '_'))}`);
+                if (!answer.ok) continue;
+                const { thumbnail, originalimage } = await answer.json();
+                // La version de 960 pixels suffit et se charge bien plus vite que l'original.
+                const urls = [thumbnail?.source.replace(/\/\d+px-/, '/960px-'), originalimage?.source].filter(Boolean);
+                for (const url of urls) {
+                    if (!await loads(url)) continue;
+                    if (current !== round || here !== route[step]) return;
+                    photo = url;
+                    if (!map) $('board').style.backgroundImage = `url("${url}")`;
+                    return;
                 }
-            } catch (e) { }
+            } catch { /* pas de réseau : décor dessiné */ }
         }
-
-        // 3. Final fallback to AI if Wikipedia yields nothing
-        if (!bgUrl) {
-            const prompt = `Famous iconic landmark monument in ${this.currentCountry.name.en}, photorealistic highly detailed tourism photography`;
-            bgUrl = `https://pollinations.ai/p/${encodeURIComponent(prompt)}?width=600&height=400&nologo=true`;
-        }
-
-        const fallbackUrl = `https://picsum.photos/seed/${encodeURIComponent(this.currentCountry.name.en)}/600/400`;
-
-        const bgImg = new Image();
-        let imageLoaded = false;
-
-        bgImg.onload = () => {
-            imageLoaded = true;
-            imgContainer.style.background = `url("${bgUrl}") center/cover no-repeat, linear-gradient(to bottom, #56CCF2, #2F80ED)`;
-        };
-        bgImg.onerror = () => {
-            if (!imageLoaded) {
-                imageLoaded = true;
-                console.warn("Primary image failed to load, falling back to abstract photo.");
-                imgContainer.style.background = `url("${fallbackUrl}") center/cover no-repeat, linear-gradient(to bottom, #56CCF2, #2F80ED)`;
-            }
-        };
-
-        // Timeout to fallback if the final image load is too slow
-        setTimeout(() => {
-            if (!imageLoaded) {
-                console.warn("Image load timed out, falling back to abstract photo.");
-                bgImg.src = ""; // Cancel load
-                imgContainer.style.background = `url("${fallbackUrl}") center/cover no-repeat, linear-gradient(to bottom, #56CCF2, #2F80ED)`;
-            }
-        }, 8000);
-
-        bgImg.src = bgUrl;
-
-        // Use FlagCDN for a reliable, instantly-loaded image of the country's flag
-        const flagUrl = `https://flagcdn.com/w320/${this.currentCountry.id.toLowerCase()}.png`;
-
-        imgEl.src = flagUrl;
-        imgEl.onload = () => {
-            imgEl.style.display = 'block';
-            spinner.style.display = 'none';
-        };
-        imgEl.onerror = () => {
-            spinner.style.display = 'none';
-            // Fallback to emoji if network fails
-            imgEl.outerHTML = `<div style="font-size: 5rem; text-align:center; width:100%;">${this.getFlagEmoji(this.currentCountry.id)}</div>`;
-        };
-    },
-
-    getFlagEmoji(countryCode) {
-        const codePoints = countryCode
-            .toUpperCase()
-            .split('')
-            .map(char => 127397 + char.charCodeAt());
-        return String.fromCodePoint(...codePoints);
-    },
-
-    openWorldMap() {
-        document.getElementById('world-map-modal').classList.remove('hidden');
-        if (!this.worldMapInstance) {
-            this.worldMapInstance = L.map('world-leaflet-map').setView([20, 0], 2);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-            }).addTo(this.worldMapInstance);
-            this.renderMapPins();
-        }
-        setTimeout(() => this.worldMapInstance.invalidateSize(), 100);
-    },
-
-    renderMapPins() {
-        this.countries.forEach(c => {
-            if (!c.latlng) return;
-
-            const markerHtml = `<div class="custom-leaflet-icon">📍</div>`;
-            const customIcon = L.divIcon({
-                className: '',
-                html: markerHtml,
-                iconSize: [30, 30],
-                iconAnchor: [15, 30],
-                popupAnchor: [0, -30]
-            });
-
-            const marker = L.marker([c.latlng[0], c.latlng[1]], { icon: customIcon }).addTo(this.worldMapInstance);
-
-            const popupContent = `<strong>${c.name[lang]}</strong><br><span style="color:#ffdd00; font-size: 1em; text-shadow: 1px 1px 2px black;">★ ${c.capital[lang]}</span><br><br><button onclick="Game.flyFromMap('${c.id}')" style="background:var(--accent); color:black; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;" class="clue-btn">FLY HERE ✈️</button>`;
-
-            marker.bindPopup(popupContent);
-        });
-    },
-
-    flyFromMap(countryId) {
-        document.getElementById('world-map-modal').classList.add('hidden');
-        const c = this.countries.find(x => x.id === countryId);
-        if (c) this.flyTo(c);
-    },
-
-    openFlightComputer() {
-        document.getElementById('flight-modal').classList.remove('hidden');
-        document.getElementById('country-search').value = '';
-        this.filterCountries();
-    },
-
-    filterCountries() {
-        const query = document.getElementById('country-search').value.toLowerCase();
-        const list = document.getElementById('country-list');
-        list.innerHTML = '';
-
-        const sorted = [...this.countries].sort((a, b) => a.name[lang].localeCompare(b.name[lang]));
-
-        sorted.forEach(c => {
-            if (c.name[lang].toLowerCase().includes(query)) {
-                const div = document.createElement('div');
-                div.className = 'country-option';
-                div.textContent = c.name[lang];
-                div.onclick = () => this.flyTo(c);
-                list.appendChild(div);
-            }
-        });
-    },
-
-    flyTo(selectedCountry) {
-        document.getElementById('flight-modal').classList.add('hidden');
-        if (!document.getElementById('world-map-modal').classList.contains('hidden')) {
-            document.getElementById('world-map-modal').classList.add('hidden');
-        }
-
-        const overlay = document.getElementById('flight-animation-overlay');
-        overlay.classList.remove('hidden');
-
-        if (!this.flightMapInstance) {
-            this.flightMapInstance = L.map('flight-leaflet-map', {
-                zoomControl: false,
-                dragging: false,
-                scrollWheelZoom: false,
-                doubleClickZoom: false
-            }).setView([20, 0], 2);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-            }).addTo(this.flightMapInstance);
-        }
-
-        setTimeout(() => {
-            this.flightMapInstance.invalidateSize();
-
-            const sLatLng = this.currentCountry.latlng || [0, 0];
-            const eLatLng = selectedCountry.latlng || [0, 0];
-
-            // Clear previous layers (we just keep the tile layer)
-            this.flightMapInstance.eachLayer(layer => {
-                if (layer instanceof L.Polyline || layer instanceof L.Marker) {
-                    this.flightMapInstance.removeLayer(layer);
-                }
-            });
-
-            // Draw flight path
-            const flightPath = L.polyline([[sLatLng[0], sLatLng[1]], [eLatLng[0], eLatLng[1]]], {
-                color: '#00F2FF',
-                weight: 4,
-                dashArray: '10, 10'
-            }).addTo(this.flightMapInstance);
-
-            const planeHtml = `<div style="font-size: 2.5rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));">✈️</div>`;
-            const planeIcon = L.divIcon({
-                className: '',
-                html: planeHtml,
-                iconSize: [40, 40],
-                iconAnchor: [20, 20]
-            });
-
-            // Mark Start and End conceptually
-            L.marker([sLatLng[0], sLatLng[1]], { icon: planeIcon }).addTo(this.flightMapInstance);
-
-            const destHtml = `<div style="font-size: 1.5rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));">🎯</div>`;
-            const destIcon = L.divIcon({
-                className: '',
-                html: destHtml,
-                iconSize: [30, 30],
-                iconAnchor: [15, 15]
-            });
-            L.marker([eLatLng[0], eLatLng[1]], { icon: destIcon }).addTo(this.flightMapInstance);
-
-            // Animate map view to encompass the trip
-            this.flightMapInstance.fitBounds(flightPath.getBounds(), { padding: [50, 50], animate: true, duration: 2 });
-
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                this.handleArrival(selectedCountry);
-            }, 3000);
-
-        }, 100);
-    },
-
-    handleArrival(selectedCountry) {
-        if (selectedCountry.id === this.nextCountry.id) {
-            // Success
-            this.currentStep++;
-            this.showFeedback("SUCCESS!", t.nil_leaving);
-            this.lastFeedbackType = "success";
-        } else {
-            // Failure
-            this.showFeedback(t.wrong_title, t.wrong_msg);
-            this.lastFeedbackType = "wrong";
-        }
-    },
-
-    showFeedback(title, msg) {
-        document.getElementById('feedback-title').textContent = title;
-        document.getElementById('feedback-msg').textContent = msg;
-        document.getElementById('feedback-modal').classList.remove('hidden');
-    },
-
-    handleFeedbackOk() {
-        document.getElementById('feedback-modal').classList.add('hidden');
-        if (this.lastFeedbackType === "success") {
-            this.arriveInCountry();
-        } else if (this.lastFeedbackType === "win") {
-            HubAPI.close();
-        }
-    },
-
-    triggerWin() {
-        this.lastFeedbackType = "win";
-        HubAPI.complete(250); // Big reward
-
-        // Replace current investigation panel with win message visually
-        document.getElementById('inv-title').textContent = t.win_title;
-        document.getElementById('inv-fact').textContent = t.win_msg;
-        document.getElementById('clues-container').classList.add('hidden');
-        document.querySelector('.clue-buttons').style.display = 'none';
-        document.querySelector('#investigate-panel h3').style.display = 'none';
-
-        setTimeout(() => {
-            this.showFeedback(t.win_title, t.win_msg);
-        }, 1000);
     }
-};
 
-window.onload = () => {
-    Game.init();
-};
+    // --- Carte ---
+    const icon = (className, size, html = '') => L.divIcon({ className, html, iconSize: [size, size], iconAnchor: [size / 2, size] });
+
+    function openMap() {
+        const here = route[step];
+        $('board').style.backgroundImage = 'none';
+        $('board').innerHTML = '<div id="map"></div>';
+        map = L.map('map', { minZoom: 1, maxZoom: 7, maxBounds: [[-75, -200], [86, 200]], maxBoundsViscosity: .8, zoomSnap: .25, zoomAnimation: !Kit.calm });
+        map.fitBounds([[-50, -125], [68, 160]]);
+        map.attributionControl.setPrefix('Leaflet').addAttribution('Natural Earth');
+        L.geoJSON(window.WORLD_SHAPES, { interactive: false, style: ({ geometry }) => ({ color: '#14213d', weight: 1.2, fillOpacity: 1, fillColor: LAND[JSON.stringify(geometry).length % LAND.length] }) }).addTo(map);
+        for (const country of COUNTRIES) {
+            const marker = L.marker(country.latlng, { icon: icon(`pin${country === here ? ' here' : ''}`, country === here ? 24 : 18), title: nameOf(country), alt: nameOf(country) }).addTo(map);
+            marker.getElement().style.setProperty('--color', COLORS[country.continent]);
+            marker.bindPopup(`<b>${nameOf(country)}</b><br>${t.capital} : ${country.capital[Kit.lang]}<br><button class="btn go" data-fly="${country.id}">✈️ ${t.fly}</button>`);
+        }
+        $('tools').innerHTML = `<input class="search" type="search" id="search" placeholder="${t.search}" aria-label="${t.search}" autocomplete="off">
+            <button class="btn" data-back>🔎 ${t.back}</button><div class="results" id="results"></div>`;
+        $('search').oninput = showResults;
+        showResults();
+        Kit.say(t.pickPlace);
+    }
+
+    function closeMap() {
+        map?.remove();
+        map = null;
+    }
+
+    function showResults() {
+        const wanted = plain($('search').value.trim());
+        const found = COUNTRIES.filter((c) => plain(nameOf(c)).includes(wanted));
+        $('results').innerHTML = found.map((c) => `<button class="btn" data-fly="${c.id}">✈️ ${nameOf(c)}</button>`).join('') || `<span class="badge">${t.none}</span>`;
+    }
+
+    async function fly(target) {
+        const here = route[step], current = round;
+        if (flying) return;
+        if (target === here) return Kit.say(t.already, 'hint');
+        flying = true;
+        $('tools').innerHTML = '';
+        Kit.sound('hit');
+        Kit.say(t.flying(nameOf(target)));
+        map.closePopup();
+        map.invalidateSize();
+        const path = L.polyline([here.latlng, target.latlng], { color: '#d6403a', weight: 5, dashArray: '4 12' }).addTo(map);
+        map.fitBounds(path.getBounds(), { padding: [70, 70], maxZoom: 4, animate: !Kit.calm });
+        const plane = L.marker(here.latlng, { icon: icon('plane', 36, '✈️'), zIndexOffset: 1000 }).addTo(map);
+        const start = performance.now(), length = Kit.calm ? 800 : 2600;
+        for (let part = 0; part < 1;) {
+            await new Promise(requestAnimationFrame);
+            if (current !== round) return;
+            part = Math.min(1, (performance.now() - start) / length);
+            plane.setLatLng(here.latlng.map((v, i) => v + (target.latlng[i] - v) * part));
+        }
+        flying = false;
+        arrive(target);
+    }
+
+    function arrive(target) {
+        if (target !== route[step + 1]) {
+            Kit.sound('bad');
+            showPlace();
+            Kit.say(t.begin);
+            return Kit.open(`<h1 id="dialog-title">${t.wrongTitle}</h1><p>${t.wrong(nameOf(target))}</p>`, [['ok', t.retry, 'primary']]);
+        }
+        step++;
+        asked = [];
+        loadPhoto();
+        showPlace();
+        if (step < STOPS - 1) {
+            Kit.sound('good');
+            return Kit.say(t.right, 'good');
+        }
+        $('tools').innerHTML = '';
+        Kit.end({ title: t.win, detail: t.detail(nameOf(target)), art: '<img class="art-win" src="assets/nil.webp" alt="">', reward: { xp: 250 } });
+    }
+
+    function play() {
+        round++;
+        flying = false;
+        route = Kit.shuffle(COUNTRIES).slice(0, STOPS);
+        step = 0;
+        asked = [];
+        loadPhoto();
+        showPlace();
+    }
+
+    document.addEventListener('click', (e) => {
+        const ask = e.target.closest('[data-ask]'), flight = e.target.closest('[data-fly]');
+        if (ask) {
+            Kit.sound('tap');
+            asked.push(ask.dataset.ask);
+            showPlace();
+            $('board').querySelector('.clues li:last-child').scrollIntoView({ block: 'nearest' });
+        } else if (e.target.closest('[data-map]')) openMap();
+        else if (e.target.closest('[data-back]')) { showPlace(); Kit.say(t.begin); }
+        else if (flight) fly(COUNTRIES.find((c) => c.id === flight.dataset.fly));
+    });
+
+    Kit.classic({
+        id: 'where_is_nil', text: TEXT, play,
+        hint: () => { const next = route[step + 1]; return next && !flying ? t.hint(t.continents[next.continent], nameOf(next)[0]) : ''; }
+    });
+})();

@@ -1,0 +1,43 @@
+:root { --sky: #0d5a5a; --tools: #0a3338; }
+
+.classic #board { background-image: url(assets/background.webp); }
+.cards {
+    /* Cartes un peu plus hautes que larges, limitées par la largeur ou la hauteur disponible */
+    --w: min((96cqw - (var(--cols) + 1) * 10px) / var(--cols), ((96cqh - (var(--rows) + 1) * 10px) / var(--rows)) / 1.15, 150px);
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--w));
+    gap: 10px;
+}
+.card {
+    height: calc(var(--w) * 1.15);
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    perspective: 700px;
+}
+.card span {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .4s;
+}
+.card.up span { transform: rotateY(180deg); }
+.card i {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--line);
+    border-radius: 16px;
+    backface-visibility: hidden;
+    font-style: normal;
+}
+.card .back { background: #7a3fa0 radial-gradient(circle, #a765cf 0 22%, transparent 23%) center / 26px 26px; font-size: calc(var(--w) * .42); }
+.card .face { background: var(--paper); transform: rotateY(180deg); }
+.card.found .face { background: #d9f5e6; border-color: var(--go-dark); }
+.card img { width: 88%; height: 88%; object-fit: contain; }
+
+@media (prefers-reduced-motion: reduce) { .card span { transition: none; } }

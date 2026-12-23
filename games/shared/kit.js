@@ -1,24 +1,25 @@
 // Socle commun des jeux d'aventure : langue, sons, progression, choix du niveau, fin de partie.
-// Un jeu appelle Kit.start({...}) puis Kit.finish({ stars, detail }) ou Kit.lose(detail).
+// Un jeu à étapes appelle Kit.start({...}) puis Kit.finish({ stars, detail }) ou Kit.lose(detail).
+// Un jeu classique (difficulté choisie dans le hub, partie libre) appelle Kit.classic({...}) puis Kit.end({...}).
 const Kit = (() => {
     const TEXT = {
         fr: {
             levels: ['Explorateur', 'Aventurier', 'Stratège', 'Maître'],
             back: 'Retour', quit: 'Quitter le jeu', sound: 'Son', help: 'Règles', hint: 'Indice', ok: "C'est parti !",
             won: 'Étape réussie !', lost: 'Presque !', next: 'Étape suivante', again: 'Rejouer', list: 'Étapes',
-            nextLevel: 'Niveau suivant', stage: 'Étape', stars: 'étoiles', learn: 'Comprendre ce niveau', learnLevel: (n) => `Niveau ${n}`, example: 'Exemple', more: 'Suite', turn: 'À toi !', skip: 'Passer', play: 'Jouer', close: 'Fermer', noHints: "Tu as utilisé tous tes indices."
+            nextLevel: 'Niveau suivant', stage: 'Étape', stars: 'étoiles', learn: 'Comprendre ce niveau', learnLevel: (n) => `Niveau ${n}`, example: 'Exemple', more: 'Suite', turn: 'À toi !', skip: 'Passer', play: 'Jouer', close: 'Fermer', newGame: 'Nouvelle partie', choose: 'Choisir une autre grille', noHints: "Tu as utilisé tous tes indices."
         },
         en: {
             levels: ['Explorer', 'Adventurer', 'Strategist', 'Master'],
             back: 'Back', quit: 'Leave the game', sound: 'Sound', help: 'Rules', hint: 'Hint', ok: "Let's go!",
             won: 'Stage cleared!', lost: 'So close!', next: 'Next stage', again: 'Play again', list: 'Stages',
-            nextLevel: 'Next level', stage: 'Stage', stars: 'stars', learn: 'Understand this level', learnLevel: (n) => `${n} level`, example: 'Example', more: 'Continue', turn: 'Your turn!', skip: 'Skip', play: 'Play', close: 'Close', noHints: 'You have used all your hints.'
+            nextLevel: 'Next level', stage: 'Stage', stars: 'stars', learn: 'Understand this level', learnLevel: (n) => `${n} level`, example: 'Example', more: 'Continue', turn: 'Your turn!', skip: 'Skip', play: 'Play', close: 'Close', newGame: 'New game', choose: 'Pick another one', noHints: 'You have used all your hints.'
         },
         es: {
             levels: ['Explorador', 'Aventurero', 'Estratega', 'Maestro'],
             back: 'Volver', quit: 'Salir del juego', sound: 'Sonido', help: 'Reglas', hint: 'Pista', ok: '¡Vamos!',
             won: '¡Etapa superada!', lost: '¡Casi!', next: 'Etapa siguiente', again: 'Repetir', list: 'Etapas',
-            nextLevel: 'Nivel siguiente', stage: 'Etapa', stars: 'estrellas', learn: 'Entender este nivel', learnLevel: (n) => `Nivel ${n}`, example: 'Ejemplo', more: 'Seguir', turn: '¡Te toca!', skip: 'Saltar', play: 'Jugar', close: 'Cerrar', noHints: 'Ya has usado todas tus pistas.'
+            nextLevel: 'Nivel siguiente', stage: 'Etapa', stars: 'estrellas', learn: 'Entender este nivel', learnLevel: (n) => `Nivel ${n}`, example: 'Ejemplo', more: 'Seguir', turn: '¡Te toca!', skip: 'Saltar', play: 'Jugar', close: 'Cerrar', newGame: 'Nueva partida', choose: 'Elegir otra', noHints: 'Ya has usado todas tus pistas.'
         }
     };
     const LEVEL_ICONS = ['🧭', '🗺️', '♟️', '👑'];
@@ -26,10 +27,13 @@ const Kit = (() => {
     const COINS = [5, 8, 12, 15];
     const STAGES = 10;
 
-    const wanted = new URLSearchParams(location.search).get('lang');
+    const params = new URLSearchParams(location.search);
+    const wanted = params.get('lang');
     const lang = TEXT[wanted] ? wanted : 'fr';
     const t = TEXT[lang];
     document.documentElement.lang = lang;
+    // Difficulté choisie dans le hub, pour les jeux classiques
+    const difficulty = ['easy', 'medium', 'hard'].includes(params.get('diff')) ? params.get('diff') : 'easy';
 
     let game, save, level, stage, hints, dialog;
     const $ = (id) => document.getElementById(id);
@@ -98,7 +102,7 @@ const Kit = (() => {
     function rules(onClose) {
         // Pendant une partie, la fenêtre des règles mène aussi à la leçon du niveau.
         const buttons = [['ok', onClose ? t.ok : t.close, 'primary']];
-        if (!onClose) buttons.push(['learn', `📖 ${t.learn}`]);
+        if (!onClose && game.lessons) buttons.push(['learn', `📖 ${t.learn}`]);
         open(`<h1 id="dialog-title">${game.text.title}</h1><ol>${game.text.rules.map((r) => `<li>${r}</li>`).join('')}</ol>`,
             buttons, (choice) => { if (onClose) onClose(); else if (choice === 'learn') lesson(); });
     }
@@ -279,14 +283,13 @@ const Kit = (() => {
             (choice) => (choice === 'again' ? play(stage) : showHome()));
     }
 
-    function start(options) {
-        game = { ...options, text: options.text[lang], lessons: options.lessons[lang] };
+    // Cadre commun à tous les jeux : barre du haut, accueil, plateau, message, commandes et fenêtre.
+    function frame() {
         document.title = game.text.title;
-        load();
         $('game').innerHTML = `
             <header class="bar">
-                <button class="icon-btn" id="back">←</button>
-                <h1 id="title"></h1>
+                <button class="icon-btn" id="back" aria-label="${t.quit}">←</button>
+                <h1 id="title">${game.text.title}</h1>
                 <span class="hearts" id="hearts" role="img"></span>
                 <button class="icon-btn hint-btn" id="hint" aria-label="${t.hint}">💡<b id="hint-left"></b></button>
                 <button class="icon-btn" id="help" aria-label="${t.help}">?</button>
@@ -307,6 +310,12 @@ const Kit = (() => {
         showMute();
         $('mute').onclick = () => { localStorage.setItem('adventure_muted', muted() ? '0' : '1'); showMute(); };
         $('help').onclick = () => rules();
+    }
+
+    function start(options) {
+        game = { ...options, text: options.text[lang], lessons: options.lessons[lang] };
+        load();
+        frame();
         $('back').onclick = () => (stage === null ? post({ type: 'closeGame' }) : showHome());
         $('hint').onclick = () => {
             if (hints <= 0) return say(t.noHints, 'hint');
@@ -324,8 +333,78 @@ const Kit = (() => {
         showHome();
     }
 
+    // --- Jeux classiques ---
+    // play(item) lance une partie. menu() renvoie le HTML d'un choix de grilles : un bouton data-item="..." lance play("...").
+    // hint(), facultatif, renvoie le texte de l'indice.
+    let item;
+
+    function showMenu() {
+        if (game.stop) game.stop();
+        item = null;
+        $('play').hidden = true;
+        $('home').hidden = false;
+        $('hint').hidden = true;
+        $('hearts').innerHTML = '';
+        $('back').setAttribute('aria-label', t.quit);
+        $('title').textContent = game.text.title;
+        $('home').innerHTML = `<div class="home-inner">${game.menu()}</div>`;
+    }
+
+    function playClassic(chosen) {
+        if (game.stop) game.stop();
+        item = chosen;
+        $('home').hidden = true;
+        $('play').hidden = false;
+        $('hint').hidden = !game.hint;
+        if (game.menu) $('back').setAttribute('aria-label', t.back);
+        say(game.text.begin);
+        game.play(chosen);
+    }
+
+    // Fin de partie. win : false si la partie est perdue. reward : { xp, coins }, envoyé au hub.
+    // next : { label, action } remplace « Nouvelle partie » (ou « Choisir une autre grille »).
+    function end({ win = true, title, detail = '', art = '', reward, next }) {
+        if (game.stop) game.stop();
+        sound(win ? 'win' : 'bad');
+        if (reward) post({ type: 'game_complete', ...reward });
+        const go = next?.action || (game.menu ? showMenu : () => playClassic(item));
+        open(`${art}<h1 id="dialog-title">${title || (win ? t.won : t.lost)}</h1><p>${detail}</p>`,
+            [['go', next?.label || (game.menu ? t.choose : t.newGame), 'primary'], ['quit', t.quit]],
+            (choice) => (choice === 'quit' ? post({ type: 'closeGame' }) : go()));
+    }
+
+    function classic(options) {
+        game = { ...options, text: options.text[lang] };
+        frame();
+        $('game').classList.add('classic');
+        $('hint-left').hidden = true;
+        $('hint').hidden = true;
+        $('back').onclick = () => (game.menu && item ? showMenu() : post({ type: 'closeGame' }));
+        $('hint').onclick = () => {
+            const text = game.hint();
+            if (text) say(text, 'hint');
+        };
+        $('home').onclick = (e) => {
+            const chosen = e.target.closest('[data-item]');
+            if (chosen) { sound('tap'); playClassic(chosen.dataset.item); }
+        };
+        const begin = () => (game.menu ? showMenu() : playClassic());
+        // Les règles s'ouvrent toutes seules la première fois.
+        const seen = `classic_${game.id}_seen`;
+        if (localStorage.getItem(seen)) return begin();
+        localStorage.setItem(seen, '1');
+        begin();
+        rules(() => {});
+    }
+
     return {
         start, finish, lose, say, hearts, pad, sound, rand, pick, shuffle, gcd, number, fraction, wait, calm, lang,
+        classic, end, open, difficulty,
+        // Message libre au hub, par exemple une étape de trophée
+        post,
+        get muted() { return muted(); },
+        // XP gagnée pendant la partie, avant la fin
+        xp: (amount) => post({ type: 'addXP', amount }),
         // Vrai quand une fenêtre est ouverte ou l'onglet caché.
         get paused() { return dialog.open || document.hidden; }
     };

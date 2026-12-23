@@ -1,372 +1,176 @@
-let level = 1;
-const maxLevels = 3;
-
-// Grid levels configuration
-const levels = {
-    1: {
-        size: 5,
-        start: { x: 0, y: 0, dir: 'right' },
-        target: { x: 4, y: 2 },
-        path: [
-            { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 },
-            { x: 2, y: 1 }, { x: 2, y: 2 },
-            { x: 3, y: 2 }, { x: 4, y: 2 }
-        ],
-        stars: [
-            { x: 2, y: 0 }, { x: 2, y: 2 }
-        ]
-    },
-    2: {
-        size: 6,
-        start: { x: 0, y: 0, dir: 'right' },
-        target: { x: 5, y: 4 },
-        path: [
-            { x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 },
-            { x: 2, y: 1 }, { x: 2, y: 2 },
-            { x: 3, y: 2 }, { x: 4, y: 2 },
-            { x: 4, y: 3 }, { x: 4, y: 4 }, { x: 5, y: 4 }
-        ],
-        stars: [
-            { x: 2, y: 0 }, { x: 4, y: 2 }, { x: 4, y: 4 }
-        ]
-    },
-    3: {
-        size: 6,
-        start: { x: 0, y: 0, dir: 'right' },
-        target: { x: 5, y: 5 },
-        path: [
-            { x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }, { x: 0, y: 3 },
-            { x: 1, y: 3 }, { x: 2, y: 3 }, { x: 3, y: 3 },
-            { x: 3, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }
-        ],
-        stars: [
-            { x: 0, y: 2 }, { x: 2, y: 3 }, { x: 3, y: 5 }
-        ]
-    }
-};
-
-let robot = { x: 0, y: 0, dir: 'right' };
-let program = []; // List of command strings
-let starsCollected = [];
-let isRunning = false;
-let timeLeft = 60;
-let timerInterval = null;
-let executionTimeout = null;
-
-document.addEventListener('DOMContentLoaded', () => {
-    initLevel();
-    setupDragAndDropHandlers();
-});
-
-function initLevel() {
-    const config = levels[level];
-    robot = { ...config.start };
-    program = [];
-    starsCollected = [];
-    isRunning = false;
-    timeLeft = 60;
-    
-    document.getElementById('current-level').textContent = level;
-    document.getElementById('time-left').textContent = timeLeft;
-    
-    renderGrid();
-    updateTimeline();
-    
-    if (timerInterval) clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-        if (!isRunning) {
-            timeLeft--;
-            document.getElementById('time-left').textContent = timeLeft;
-            if (timeLeft <= 0) {
-                clearInterval(timerInterval);
-                showToast("TIME'S UP! Try resetting.");
-            }
+// Aventure Code : écrire un petit programme pour guider le robot jusqu'au portail.
+(() => {
+    const TEXT = {
+        fr: {
+            title: 'Aventure Code', begin: 'Écris ton programme, puis lance-le.',
+            rules: ['Guide le robot jusqu\'au portail en ramassant toutes les étoiles.', 'Touche les commandes dans l\'ordre pour écrire ton programme. Touche une étape du programme pour l\'enlever.', '« Tourner » change la direction du robot, sans le faire avancer. La flèche jaune montre où il regarde.', '« Encore 2 fois » répète 2 fois de plus la commande juste avant : Avancer + Encore 2 fois = 3 pas.', 'Évite les extraterrestres !'],
+            forward: 'Avancer', left: 'Tourner à gauche', right: 'Tourner à droite', loop2: 'Encore 2 fois', empty: "Ton programme est vide. Touche une commande pour l'ajouter.", run: 'Lancer', reset: 'Tout effacer', remove: (n, c) => `Enlever l'étape ${n} : ${c}`,
+            running: 'Le programme tourne…', crash: (n) => `Aïe ! Le robot s'est cogné à l'étape ${n}. Corrige ton programme.`, noStars: 'Le portail est fermé : il manque des étoiles.', short: "Le robot n'a pas atteint le portail. Ajoute des étapes !",
+            mission: (n) => `Mission ${n}`, win: 'Mission réussie !', detail: (n) => `Ton programme fait ${n} étapes. Peux-tu en écrire un plus court ?`, next: 'Mission suivante', last: 'Recommencer les missions', hint: (n, c) => `Étape ${n} : essaie « ${c} ».`, hintFix: (n) => `Ton programme est bon jusqu'à l'étape ${n}. Corrige la suivante.`, hintStart: 'La première étape est à corriger.', hintRun: 'Ton programme est complet : lance-le !'
+        },
+        en: {
+            title: 'Coding Adventure', begin: 'Write your program, then run it.',
+            rules: ['Guide the robot to the portal and collect every star.', 'Tap the commands in order to write your program. Tap a step in the program to remove it.', '"Turn" changes the way the robot faces without moving it. The yellow arrow shows where it is looking.', '"2 more times" repeats the command just before it 2 more times: Forward + 2 more times = 3 steps.', 'Stay away from the aliens!'],
+            forward: 'Forward', left: 'Turn left', right: 'Turn right', loop2: '2 more times', empty: 'Your program is empty. Tap a command to add it.', run: 'Run', reset: 'Clear all', remove: (n, c) => `Remove step ${n}: ${c}`,
+            running: 'The program is running…', crash: (n) => `Ouch! The robot crashed at step ${n}. Fix your program.`, noStars: 'The portal is closed: some stars are missing.', short: 'The robot did not reach the portal. Add some steps!',
+            mission: (n) => `Mission ${n}`, win: 'Mission complete!', detail: (n) => `Your program has ${n} steps. Can you write a shorter one?`, next: 'Next mission', last: 'Start the missions again', hint: (n, c) => `Step ${n}: try "${c}".`, hintFix: (n) => `Your program is right up to step ${n}. Fix the next one.`, hintStart: 'The first step needs fixing.', hintRun: 'Your program is complete: run it!'
+        },
+        es: {
+            title: 'Aventura Código', begin: 'Escribe tu programa y ejecútalo.',
+            rules: ['Guía al robot hasta el portal y recoge todas las estrellas.', 'Toca las órdenes en orden para escribir tu programa. Toca un paso del programa para quitarlo.', '«Girar» cambia la dirección del robot sin moverlo. La flecha amarilla muestra hacia dónde mira.', '«2 veces más» repite 2 veces más la orden anterior: Avanzar + 2 veces más = 3 pasos.', '¡Evita a los extraterrestres!'],
+            forward: 'Avanzar', left: 'Girar a la izquierda', right: 'Girar a la derecha', loop2: '2 veces más', empty: 'Tu programa está vacío. Toca una orden para añadirla.', run: 'Ejecutar', reset: 'Borrar todo', remove: (n, c) => `Quitar el paso ${n}: ${c}`,
+            running: 'El programa se está ejecutando…', crash: (n) => `¡Ay! El robot ha chocado en el paso ${n}. Corrige tu programa.`, noStars: 'El portal está cerrado: faltan estrellas.', short: 'El robot no ha llegado al portal. ¡Añade pasos!',
+            mission: (n) => `Misión ${n}`, win: '¡Misión cumplida!', detail: (n) => `Tu programa tiene ${n} pasos. ¿Puedes escribir uno más corto?`, next: 'Siguiente misión', last: 'Repetir las misiones', hint: (n, c) => `Paso ${n}: prueba «${c}».`, hintFix: (n) => `Tu programa está bien hasta el paso ${n}. Corrige el siguiente.`, hintStart: 'Hay que corregir el primer paso.', hintRun: 'Tu programa está completo: ¡ejecútalo!'
         }
-    }, 1000);
-}
+    };
+    const t = TEXT[Kit.lang];
+    // S départ (robot tourné vers la droite), P portail, * étoile, . chemin, # extraterrestre
+    const MISSIONS = [
+        ['S.*##', '##.##', '##*.P', '#####', '#####'],
+        ['S.*###', '##.###', '##..*#', '####.#', '####*P', '######'],
+        ['S#####', '.#####', '*#####', '..*.##', '###.##', '###*.P']
+    ];
+    const ICONS = { forward: '⬆️', left: '↩️', right: '↪️', loop2: '🔁' };
+    const HEADINGS = ['up', 'right', 'down', 'left'];
+    const ARROWS = { up: '↑', right: '→', down: '↓', left: '←' };
+    const MOVES = { up: [-1, 0], right: [0, 1], down: [1, 0], left: [0, -1] };
+    const $ = (id) => document.getElementById(id);
 
-function renderGrid() {
-    const config = levels[level];
-    const grid = document.getElementById('play-grid');
-    grid.innerHTML = '';
-    grid.style.gridTemplateColumns = `repeat(${config.size}, 60px)`;
-    grid.style.gridTemplateRows = `repeat(${config.size}, 60px)`;
+    let mission = 0, map, robot, stars, program, running, round = 0;
 
-    for (let y = 0; y < config.size; y++) {
-        for (let x = 0; x < config.size; x++) {
-            const cell = document.createElement('div');
-            cell.className = 'grid-cell';
-            
-            // Check if cell is path or obstacle
-            const isPath = config.path.some(p => p.x === x && p.y === y);
-            if (isPath) {
-                cell.classList.add('path');
-            } else {
-                cell.classList.add('obstacle');
-                cell.textContent = '👾'; // Space monster/obstacle
-            }
+    const find = (char) => map.flatMap((line, r) => [...line].flatMap((ch, c) => (ch === char ? [`${r},${c}`] : [])));
+    const at = (r, c) => map[r]?.[c] ?? '#';
 
-            // Check if star is here (and not collected yet)
-            const hasStar = config.stars.some(s => s.x === x && s.y === y);
-            const isCollected = starsCollected.some(s => s.x === x && s.y === y);
-            if (hasStar && !isCollected) {
-                cell.textContent = '⭐';
-            }
-
-            // Check if target portal is here
-            if (config.target.x === x && config.target.y === y) {
-                cell.textContent = '🌀';
-                cell.style.background = 'rgba(112, 0, 255, 0.2)';
-            }
-
-            // Check if robot is here
-            if (robot.x === x && robot.y === y) {
-                cell.textContent = '🤖';
-                cell.style.fontSize = '2.4rem';
-                
-                // Add direction arrow overlay
-                const dirArrow = document.createElement('div');
-                dirArrow.className = 'robot-dir';
-                const arrows = { right: '➡️', down: '⬇️', left: '⬅️', up: '⬆️' };
-                dirArrow.textContent = arrows[robot.dir];
-                cell.appendChild(dirArrow);
-            }
-
-            grid.appendChild(cell);
-        }
-    }
-}
-
-// Drag & Drop Timeline Handling
-function setupDragAndDropHandlers() {
-    const blocks = document.querySelectorAll('.cmd-block');
-    const timeline = document.getElementById('timeline');
-
-    blocks.forEach(block => {
-        block.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', block.dataset.cmd);
+    // Chaque commande à exécuter, avec l'étape du programme d'où elle vient
+    function expand(steps) {
+        const out = [];
+        steps.forEach((command, step) => {
+            if (command !== 'loop2') out.push({ command, step });
+            else if (out.length) out.push({ command: out.at(-1).command, step }, { command: out.at(-1).command, step });
         });
+        return out;
+    }
 
-        // Mobile click-to-add fallback
-        block.addEventListener('click', () => {
-            if (isRunning) return;
-            addCommand(block.dataset.cmd);
+    function home() {
+        const [r, c] = find('S')[0].split(',').map(Number);
+        robot = { r, c, heading: 'right' };
+        stars = new Set();
+    }
+
+    function act(who, command) {
+        if (command === 'forward') {
+            who.r += MOVES[who.heading][0];
+            who.c += MOVES[who.heading][1];
+        } else who.heading = HEADINGS[(HEADINGS.indexOf(who.heading) + (command === 'right' ? 1 : 3)) % 4];
+    }
+
+    function renderMap(crash = false) {
+        // Un robot sorti de la carte reste dessiné au bord.
+        const row = Math.min(Math.max(robot.r, 0), map.length - 1), col = Math.min(Math.max(robot.c, 0), map.length - 1);
+        $('board').innerHTML = `<div class="map panel" style="--n:${map.length}">${map.map((line, r) => [...line].map((ch, c) => {
+            const here = r === row && c === col;
+            const image = ch === '#' ? 'alien' : ch === 'P' ? 'portal' : ch === '*' && !stars.has(`${r},${c}`) ? 'star' : '';
+            return `<div class="spot ${ch === '#' ? 'alien' : 'path'}${here && crash ? ' crash' : ''}">${image && !(here && image === 'star') ? `<img src="assets/${image}.webp" alt="">` : ''}
+                ${here ? `<img class="robot" src="assets/robot.webp" alt=""><span class="heading ${robot.heading}">${ARROWS[robot.heading]}</span>` : ''}</div>`;
+        }).join('')).join('')}</div>`;
+    }
+
+    function renderTools(now = -1) {
+        const off = running ? ' disabled' : '';
+        $('tools').innerHTML = `
+            <div class="commands">${Object.keys(ICONS).map((c) => `<button class="btn" data-command="${c}"${off}>${ICONS[c]} ${t[c]}</button>`).join('')}</div>
+            <div class="program" id="program">${program.length ? program.map((c, i) => `<button class="step${i === now ? ' now' : ''}" data-step="${i}" aria-label="${t.remove(i + 1, t[c])}">${i + 1}. ${ICONS[c]}</button>`).join('') : `<p>${t.empty}</p>`}</div>
+            <div class="actions"><button class="btn" data-do="reset"${off}>${t.reset}</button><button class="btn go" data-do="run"${running || !program.length ? ' disabled' : ''}>▶️ ${t.run}</button></div>`;
+        const step = now >= 0 ? document.querySelector('.step.now') : $('program').lastElementChild;
+        if (step) $('program').scrollTop = step.offsetTop - $('program').offsetTop;
+    }
+
+    async function run() {
+        running = true;
+        const current = round;
+        home();
+        Kit.say(t.running);
+        renderMap();
+        for (const { command, step } of expand(program)) {
+            renderTools(step);
+            await Kit.wait(550);
+            if (current !== round) return;
+            act(robot, command);
+            const spot = at(robot.r, robot.c), crash = spot === '#';
+            if (spot === '*' && !stars.has(`${robot.r},${robot.c}`)) {
+                stars.add(`${robot.r},${robot.c}`);
+                Kit.sound('hit');
+            } else if (!crash) Kit.sound('tap');
+            renderMap(crash);
+            if (crash) return stopAt(t.crash(step + 1));
+        }
+        if (at(robot.r, robot.c) !== 'P') return stopAt(t.short);
+        if (stars.size < find('*').length) return stopAt(t.noStars);
+        running = false;
+        const last = mission === MISSIONS.length - 1;
+        Kit.end({
+            title: t.win, detail: t.detail(program.length), reward: { xp: 15, coins: 10 },
+            next: { label: last ? t.last : t.next, action: () => { mission = last ? 0 : mission + 1; play(); } }
         });
+    }
+
+    function stopAt(message) {
+        running = false;
+        Kit.sound('bad');
+        Kit.say(message, 'bad');
+        renderTools();
+    }
+
+    // Le chemin est unique : on le suit case par case pour connaître les commandes attendues.
+    function solution() {
+        const [r, c] = find('S')[0].split(',').map(Number);
+        const who = { r, c, heading: 'right' }, out = [], seen = new Set([`${r},${c}`]);
+        while (at(who.r, who.c) !== 'P') {
+            const heading = HEADINGS.find((h) => {
+                const [y, x] = [who.r + MOVES[h][0], who.c + MOVES[h][1]];
+                return at(y, x) !== '#' && !seen.has(`${y},${x}`);
+            });
+            const turn = (HEADINGS.indexOf(heading) - HEADINGS.indexOf(who.heading) + 4) % 4;
+            if (turn) out.push(turn === 3 ? 'left' : 'right');
+            out.push('forward');
+            out.slice(turn ? -2 : -1).forEach((command) => act(who, command));
+            seen.add(`${who.r},${who.c}`);
+        }
+        return out;
+    }
+
+    function hint() {
+        if (running) return '';
+        const mine = expand(program), good = solution();
+        const wrong = mine.findIndex(({ command }, i) => command !== good[i]);
+        if (wrong >= 0) return mine[wrong].step ? t.hintFix(mine[wrong].step) : t.hintStart;
+        return mine.length < good.length ? t.hint(program.length + 1, t[good[mine.length]]) : t.hintRun;
+    }
+
+    function play() {
+        round++;
+        map = MISSIONS[mission];
+        program = [];
+        running = false;
+        home();
+        $('title').textContent = `${t.title} · ${t.mission(mission + 1)}`;
+        Kit.say(t.begin);
+        renderMap();
+        renderTools();
+    }
+
+    document.addEventListener('click', (e) => {
+        const command = e.target.closest('[data-command]'), step = e.target.closest('[data-step]'), action = e.target.closest('[data-do]');
+        if (running || !(command || step || action)) return;
+        if (action?.dataset.do === 'run') return run();
+        if (command) program.push(command.dataset.command);
+        else if (step) program.splice(Number(step.dataset.step), 1);
+        else program = [];
+        Kit.sound('tap');
+        home();
+        renderMap();
+        renderTools();
     });
 
-    timeline.addEventListener('dragover', (e) => {
-        e.preventDefault();
-    });
-
-    timeline.addEventListener('drop', (e) => {
-        e.preventDefault();
-        if (isRunning) return;
-        const cmd = e.dataTransfer.getData('text/plain');
-        if (cmd) addCommand(cmd);
-    });
-}
-
-function addCommand(cmd) {
-    program.push(cmd);
-    updateTimeline();
-}
-
-function removeCommand(index) {
-    if (isRunning) return;
-    program.splice(index, 1);
-    updateTimeline();
-}
-
-function updateTimeline() {
-    const timeline = document.getElementById('timeline');
-    const placeholder = timeline.querySelector('.timeline-placeholder');
-    
-    // Clear old items
-    timeline.querySelectorAll('.timeline-item').forEach(item => item.remove());
-
-    if (program.length === 0) {
-        if (placeholder) placeholder.style.display = 'block';
-        return;
-    }
-
-    if (placeholder) placeholder.style.display = 'none';
-
-    program.forEach((cmd, idx) => {
-        const item = document.createElement('div');
-        item.className = 'timeline-item';
-        
-        const labels = {
-            forward: '➡️ Move Forward',
-            left: '↩️ Turn Left',
-            right: '↪️ Turn Right',
-            loop2: '🔄 Repeat Preceding x2'
-        };
-
-        item.innerHTML = `
-            <span>${idx + 1}. ${labels[cmd]}</span>
-            <button class="btn-remove" onclick="removeCommand(${idx})">✖</button>
-        `;
-        timeline.appendChild(item);
-    });
-}
-
-// Expand loops in program execution list
-function getExpandedProgram() {
-    const expanded = [];
-    for (let i = 0; i < program.length; i++) {
-        const cmd = program[i];
-        if (cmd === 'loop2') {
-            const prev = expanded[expanded.length - 1];
-            if (prev) {
-                expanded.push(prev);
-                expanded.push(prev);
-            }
-        } else {
-            expanded.push(cmd);
-        }
-    }
-    return expanded;
-}
-
-function runProgram() {
-    if (isRunning || program.length === 0) return;
-    isRunning = true;
-    
-    // Reset robot back to level starting values first
-    const config = levels[level];
-    robot = { ...config.start };
-    starsCollected = [];
-    renderGrid();
-
-    const expanded = getExpandedProgram();
-    let stepIndex = 0;
-
-    function step() {
-        if (stepIndex >= expanded.length) {
-            checkFinalState();
-            return;
-        }
-
-        const cmd = expanded[stepIndex];
-        executeCommand(cmd);
-        renderGrid();
-        
-        // Highlight active command in DOM
-        const items = document.querySelectorAll('.timeline-item');
-        items.forEach(it => it.style.borderColor = 'var(--accent)');
-        
-        // Map expanded index back to original index approximate
-        let originalIdx = 0;
-        let count = 0;
-        for (let i = 0; i < program.length; i++) {
-            if (program[i] === 'loop2') {
-                count += 2;
-            } else {
-                count++;
-            }
-            if (count > stepIndex) {
-                originalIdx = i;
-                break;
-            }
-        }
-        if (items[originalIdx]) {
-            items[originalIdx].style.borderColor = 'var(--accent-secondary)';
-        }
-
-        // Validate cell collisions
-        if (checkCrash()) {
-            showToast("CRASHED! 💥 Ouch, space obstacles!");
-            isRunning = false;
-            return;
-        }
-
-        stepIndex++;
-        executionTimeout = setTimeout(step, 600);
-    }
-
-    step();
-}
-
-function executeCommand(cmd) {
-    if (cmd === 'forward') {
-        if (robot.dir === 'right') robot.x++;
-        else if (robot.dir === 'left') robot.x--;
-        else if (robot.dir === 'down') robot.y++;
-        else if (robot.dir === 'up') robot.y--;
-    } else if (cmd === 'left') {
-        const rotations = { right: 'up', up: 'left', left: 'down', down: 'right' };
-        robot.dir = rotations[robot.dir];
-    } else if (cmd === 'right') {
-        const rotations = { right: 'down', down: 'left', left: 'up', up: 'right' };
-        robot.dir = rotations[robot.dir];
-    }
-
-    // Collect stars on the fly
-    const config = levels[level];
-    const starHere = config.stars.find(s => s.x === robot.x && s.y === robot.y);
-    if (starHere) {
-        const alreadyCollected = starsCollected.some(s => s.x === robot.x && s.y === robot.y);
-        if (!alreadyCollected) {
-            starsCollected.push(starHere);
-        }
-    }
-}
-
-function checkCrash() {
-    const config = levels[level];
-    
-    // Bounds check
-    if (robot.x < 0 || robot.x >= config.size || robot.y < 0 || robot.y >= config.size) {
-        return true;
-    }
-
-    // Obstacle check
-    const isPath = config.path.some(p => p.x === robot.x && p.y === robot.y);
-    return !isPath;
-}
-
-function checkFinalState() {
-    isRunning = false;
-    const config = levels[level];
-
-    // Reached portal?
-    const reachedPortal = robot.x === config.target.x && robot.y === config.target.y;
-    // Collected all stars?
-    const allStars = starsCollected.length === config.stars.length;
-
-    if (reachedPortal && allStars) {
-        clearInterval(timerInterval);
-        document.getElementById('success-modal').classList.remove('hidden');
-    } else if (reachedPortal && !allStars) {
-        showToast("PORTAL LOCKED! 🔒 You must collect all stars first!");
-    } else {
-        showToast("MISSION FAILED! 🤖 Robot did not reach the portal.");
-    }
-}
-
-function resetLevel() {
-    if (executionTimeout) clearTimeout(executionTimeout);
-    initLevel();
-}
-
-function nextLevel() {
-    document.getElementById('success-modal').classList.add('hidden');
-    HubAPI.complete(15, 10); // Award 15 XP and 10 coins
-
-    level++;
-    if (level > maxLevels) {
-        level = 1;
-        HubAPI.close();
-    } else {
-        initLevel();
-    }
-}
-
-function showToast(msg) {
-    const toast = document.getElementById('failure-toast');
-    toast.textContent = msg;
-    toast.classList.remove('hidden');
-    setTimeout(() => {
-        toast.classList.add('hidden');
-    }, 3000);
-}
+    Kit.classic({ id: 'coding_adventure', text: TEXT, play, hint });
+})();
