@@ -4,20 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
     <title>Kids Game Hub</title>
     <link rel="stylesheet" href="style.css?v=1.5">
 
     <!-- PWA Manifest & Theme Color -->
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
     <meta name="theme-color" content="#0b0e14">
 
     <!-- iOS Meta Tags for App Installation -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="KidsHub">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -66,6 +63,7 @@
             <section id="game-grid-section">
                 <div class="section-header">
                     <h2 data-i18n="games_title">Games</h2>
+                    <button type="button" id="install-btn" class="hub-btn" hidden></button>
                     <a href="#admin" id="admin-link" onclick="Hub.openAdmin()">Parent Panel</a>
                 </div>
                 <div id="next-goal" class="next-goal"></div>
@@ -167,12 +165,16 @@
 
     </div>
 
+    <dialog id="install-dialog" class="install-dialog"></dialog>
+
     <script src="data/game-categories.js"></script>
     <script src="main.js?v=1.5"></script>
     <script src="hub/progression.js"></script>
     <script src="hub/shop.js"></script>
     <script src="hub/pet.js"></script>
     <script src="hub/trophies.js"></script>
+    <script src="offline-files.js"></script>
+    <script src="hub/offline.js"></script>
 </body>
 
 </html>
