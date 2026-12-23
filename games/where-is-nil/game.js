@@ -6,9 +6,9 @@
             rules: ['Nil voyage de pays en pays. Elle a toujours une étape d\'avance sur toi !', 'À chaque arrêt, interroge les témoins à l\'aéroport, au musée et au café.', 'Trouve de quel pays ils parlent, puis ouvre la carte et choisis ta destination.', 'Suis sa trace jusqu\'au cinquième pays pour la rattraper.'],
             arrived: 'Tu es ici', stop: (n) => `Pays ${n} sur 5`, airport: 'Aéroport', museum: 'Musée', cafe: 'Café', map: 'Carte et vols', back: 'Retour à l\'enquête', search: 'Chercher un pays…', none: 'Aucun pays trouvé.', fly: 'Décoller', capital: 'Capitale',
             pickPlace: 'Touche un repère sur la carte ou cherche un pays par son nom.', flying: (n) => `En route vers : ${n}…`, already: 'Tu es déjà dans ce pays. Nil est partie ailleurs !',
-            clueAirport: (c, f) => `Une pilote : « Elle partait vers ce continent : ${c}. On m'a dit une chose sur ce pays : ${f} »`, clueMuseum: (m) => `Le guide : « Elle voulait absolument voir ceci : ${m}. »`, clueCafe: (c) => `Le serveur : « Elle parlait sans arrêt de cette ville : ${c}. »`,
+            clueAirport: (c, f) => `Une pilote : « Elle partait vers ce continent : ${c}. On m'a dit une chose sur ce pays : ${f} »`, clueMuseum: (m) => `Le guide : « Elle voulait absolument voir ceci : ${m}. »`, clueCafe: (c) => `Le serveur : « Elle parlait sans arrêt de cette ville : ${c}. »`,
             right: 'Bonne piste ! Nil vient de repartir en avion. Continue !', wrongTitle: 'Fausse piste', wrong: (n) => `Nil n'est jamais passée ici (${n}). Tu reviens au dernier pays où on l'a vue.`, retry: 'Reprendre l\'enquête',
-            win: 'Tu as rattrapé Nil !', detail: (n) => `Elle se cachait ici : ${n}. Beau travail de détective !`, hint: (c, l) => `Cherche sur ce continent : ${c}. Le nom du pays commence par « ${l} ».`,
+            win: 'Tu as rattrapé Nil !', detail: (n) => `Elle se cachait ici : ${n}. Beau travail de détective !`, hint: (c, l) => `Cherche sur ce continent : ${c}. Le nom du pays commence par « ${l} ».`,
             continents: { Africa: 'Afrique', Asia: 'Asie', Europe: 'Europe', 'North America': 'Amérique du Nord', 'South America': 'Amérique du Sud', Oceania: 'Océanie' }
         },
         en: {

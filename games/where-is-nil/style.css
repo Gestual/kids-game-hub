@@ -11,9 +11,9 @@
 .clues img { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .clues li { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-left: 5px solid var(--gold); border-radius: 8px; background: #fff0c2; line-height: 1.35; }
 .side { display: grid; justify-items: center; gap: 4px; }
-.nil { height: min(54cqh, 400px); width: auto; filter: drop-shadow(0 4px 0 rgba(20, 33, 61, .35)); }
+.nil { height: min(50cqh, 400px); width: auto; filter: drop-shadow(0 4px 0 rgba(20, 33, 61, .35)); }
 .postcard { width: min(250px, 30cqw); margin: 0; padding: 8px 8px 6px; border: 3px solid var(--line); border-radius: 6px; background: #fff; transform: rotate(3deg); box-shadow: 0 4px 0 var(--line); }
-.postcard img { display: block; width: 100%; aspect-ratio: 3 / 2; max-height: 32cqh; object-fit: cover; border-radius: 3px; }
+.postcard img { display: block; width: 100%; aspect-ratio: 3 / 2; max-height: 26cqh; object-fit: cover; border-radius: 3px; }
 .postcard figcaption { margin-top: 5px; font-weight: 700; font-size: .95rem; line-height: 1.2; text-align: center; }
 .place .badge { justify-self: start; }
 
