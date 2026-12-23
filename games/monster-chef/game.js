@@ -470,5 +470,6 @@ function winGame() {
     speak("You win!", currentLanguage);
 
     document.getElementById('pantry-grid').innerHTML = '';
+    HubAPI.complete(50);
     setTimeout(() => HubAPI.close(), 4000);
 }

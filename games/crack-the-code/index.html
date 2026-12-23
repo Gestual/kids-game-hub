@@ -648,7 +648,7 @@
 
             setTimeout(() => {
                 if (window.parent) {
-                    if (win) window.parent.postMessage({ type: 'addXP', amount: config.colors * 50 }, '*');
+                    if (win) window.parent.postMessage({ type: 'game_complete', xp: config.colors * 50 }, '*');
                     window.parent.postMessage({ type: 'closeGame' }, '*');
                 }
             }, 3000);

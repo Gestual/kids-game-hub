@@ -215,19 +215,7 @@
             <h2>Learning Analytics (Play Time Distribution)</h2>
             <div style="display: flex; justify-content: center; margin-top: 15px; flex-wrap: wrap; gap: 20px; align-items: center;">
                 <canvas id="analytics-chart" width="200" height="200"></canvas>
-                <div style="text-align: left; font-family: inherit;">
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #6BCB77; border-radius: 3px;"></span> Math Games: 40%
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #00F2FF; border-radius: 3px;"></span> Language Games: 25%
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #FFD93D; border-radius: 3px;"></span> Logic/Coding: 20%
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #e84393; border-radius: 3px;"></span> Creative/Music: 15%
-                    </div>
+                <div id="analytics-legend" style="text-align: left; font-family: inherit;">
                 </div>
             </div>
         </div>
@@ -258,6 +246,7 @@
         </div>
     </div>
 
+    <script src="../data/game-categories.js"></script>
     <script>
         let state = JSON.parse(localStorage.getItem('kids_hub_state')) || {};
 
@@ -292,12 +281,24 @@
             alert("Focus and Bedtime settings saved!");
         }
 
+        function formatPlayTime(seconds) {
+            return seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
+        }
+
         function drawAnalyticsChart() {
             const canvas = document.getElementById('analytics-chart');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            const data = [40, 25, 20, 15]; // percentages
-            const colors = ['#6BCB77', '#00F2FF', '#FFD93D', '#e84393'];
+            const categories = [
+                { id: 'math', label: 'Math Games', color: '#6BCB77' },
+                { id: 'language', label: 'Language Games', color: '#00F2FF' },
+                { id: 'logic', label: 'Logic/Coding', color: '#FFD93D' },
+                { id: 'creative', label: 'Creative/Music', color: '#e84393' }
+            ];
+            const data = categories.map(category => Object.entries(state.playSeconds || {})
+                .filter(([gameId]) => window.GAME_CATEGORIES[gameId] === category.id)
+                .reduce((sum, [, seconds]) => sum + seconds, 0));
+            const colors = categories.map(category => category.color);
             
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
@@ -305,10 +306,19 @@
             
             let total = data.reduce((sum, val) => sum + val, 0);
             let startAngle = -Math.PI / 2; // start from top
+
+            document.getElementById('analytics-legend').innerHTML = total === 0
+                ? 'No play time recorded yet.'
+                : categories.map((category, idx) => `
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
+                        <span style="display: inline-block; width: 12px; height: 12px; background: ${category.color}; border-radius: 3px;"></span>
+                        ${category.label}: ${Math.round(data[idx] / total * 100)}% (${formatPlayTime(data[idx])})
+                    </div>`).join('');
             
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
             data.forEach((val, idx) => {
+                if (val === 0) return;
                 let sliceAngle = (val / total) * (Math.PI * 2);
                 ctx.beginPath();
                 ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
@@ -403,6 +413,10 @@
         function savePuzzle() {
             exportPuzzle();
             const pattern = JSON.parse(document.getElementById('puzzle-output').value);
+            if (!pattern.some(row => row.includes(1))) {
+                alert("Draw something on the grid first!");
+                return;
+            }
             const size = pattern.length;
             const diff = size === 5 ? 'easy' : (size === 8 ? 'medium' : 'hard');
 

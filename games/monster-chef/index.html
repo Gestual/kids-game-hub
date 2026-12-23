@@ -56,6 +56,11 @@
                     window.parent.postMessage({ type: 'addXP', amount: amount }, '*');
                 }
             },
+            complete(xp) {
+                if (window.parent && window.parent.Hub) {
+                    window.parent.postMessage({ type: 'game_complete', xp: xp }, '*');
+                }
+            },
             close() {
                 if (window.parent && window.parent.Hub) {
                     window.parent.postMessage({ type: 'closeGame' }, '*');

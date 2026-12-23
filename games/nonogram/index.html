@@ -388,6 +388,7 @@
                 back: "⬅ BACK",
                 what: "What is it?",
                 awesome: "AWESOME! You discovered: ",
+                custom: "A surprise puzzle",
                 failLoad: "Could not load levels."
             },
             fr: {
@@ -398,6 +399,7 @@
                 back: "⬅ RETOUR",
                 what: "C'est quoi ?",
                 awesome: "GÉNIAL ! Tu as découvert : ",
+                custom: "Une grille surprise",
                 failLoad: "Impossible de charger les niveaux."
             },
             es: {
@@ -408,6 +410,7 @@
                 back: "⬅ VOLVER",
                 what: "¿Qué es?",
                 awesome: "¡INCREÍBLE! Descubriste: ",
+                custom: "Un rompecabezas sorpresa",
                 failLoad: "No se pudieron cargar los niveles."
             }
         };
@@ -418,6 +421,7 @@
         const targetSize = sizeMap[difficulty] || 5;
 
         let allPuzzles = [];
+        let customPuzzles = [];
         let completedLevels = JSON.parse(localStorage.getItem('nonogram_completed') || '[]');
 
         let grid = [];
@@ -435,6 +439,7 @@
 
             try {
                 allPuzzles = window.NONOGRAM_DATA || [];
+                customPuzzles = loadCustomPuzzles();
                 renderLevelSelect();
             } catch (e) {
                 console.error("Failed to load nonograms:", e);
@@ -442,16 +447,28 @@
             }
         }
 
+        // Puzzles drawn by the parents in the Parent Panel, stored by difficulty
+        function loadCustomPuzzles() {
+            const saved = JSON.parse(localStorage.getItem('custom_nonograms') || '{}');
+            return (saved[difficulty] || []).map((pattern, i) => ({
+                id: `custom_${difficulty}_${i}`,
+                name: t.custom,
+                size: pattern.length,
+                grid: pattern,
+                custom: true
+            }));
+        }
+
         function renderLevelSelect() {
             const gridEl = document.getElementById('level-grid');
             gridEl.innerHTML = '';
 
-            const filtered = allPuzzles.filter(p => p.size === targetSize);
+            const filtered = allPuzzles.filter(p => p.size === targetSize).concat(customPuzzles);
 
             filtered.forEach((p, index) => {
                 const card = document.createElement('div');
                 card.className = 'level-card' + (completedLevels.includes(p.id) ? ' completed' : '');
-                card.innerHTML = `<span class="level-num">${index + 1}</span>`;
+                card.innerHTML = `<span class="level-num">${p.custom ? '✏️' : ''}${index + 1}</span>`;
                 card.onclick = () => launchLevel(p);
                 gridEl.appendChild(card);
             });
@@ -583,7 +600,7 @@
                     overlay.style.display = 'flex';
 
                     if (window.parent && window.parent.Hub) {
-                        window.parent.Hub.addXP(size * 20);
+                        window.parent.postMessage({ type: 'game_complete', xp: size * 20 }, '*');
                     }
 
                     setTimeout(() => {

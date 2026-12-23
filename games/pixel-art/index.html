@@ -486,7 +486,7 @@
                 setTimeout(() => {
                     alert(t.win);
                     if (window.parent && window.parent.Hub) {
-                        window.parent.Hub.addXP(currentLevel.size * 10);
+                        window.parent.postMessage({ type: 'game_complete', xp: currentLevel.size * 10 }, '*');
                     }
                     showLevelSelect();
                 }, 500);

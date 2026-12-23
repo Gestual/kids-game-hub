@@ -474,7 +474,7 @@
                     document.getElementById('win-overlay').style.display = 'flex';
                     setTimeout(() => {
                         if (window.parent) {
-                            window.parent.postMessage({ type: 'addXP', amount: 200 }, '*');
+                            window.parent.postMessage({ type: 'game_complete', xp: 200 }, '*');
                             window.parent.postMessage({ type: 'closeGame' }, '*');
                         }
                     }, 2000);

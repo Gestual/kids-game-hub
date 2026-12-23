@@ -37,7 +37,11 @@ const chordNotes = {
     'Bb': [116.54, 233.08, 293.66, 349.23, 466.16, 587.33, 698.46, 932.33]   // Bb2, Bb3, D4, F4, Bb4, D5, F5, Bb5
 };
 
+const SAVED_BEAT_KEY = 'music_maker_beat';
+
 document.addEventListener('DOMContentLoaded', () => {
+    loadBeat();
+    updateBPM();
     buildGrid();
     updateChords();
     updateArp();
@@ -458,8 +462,30 @@ function triggerSound(type, freq, time) {
     }
 }
 
+function saveBeat() {
+    localStorage.setItem(SAVED_BEAT_KEY, JSON.stringify({ grid, rowInstruments, chords, arpPattern, bpm }));
+}
+
+// Restores the last saved beat, including the menus that describe it
+function loadBeat() {
+    const beat = JSON.parse(localStorage.getItem(SAVED_BEAT_KEY));
+    if (!beat) return;
+
+    grid = beat.grid;
+    rowInstruments = beat.rowInstruments;
+    rowInstruments.forEach((instrument, row) => {
+        document.getElementById(`instrument-row-${row}`).value = instrument;
+    });
+    beat.chords.forEach((chord, i) => {
+        document.getElementById(`chord-select-${i}`).value = chord;
+    });
+    document.getElementById('arp-select').value = beat.arpPattern;
+    document.getElementById('bpm-select').value = beat.bpm;
+}
+
 function finishBeat() {
     if (isPlaying) togglePlay();
+    saveBeat();
     HubAPI.complete(15, 10);
     HubAPI.close();
 }
