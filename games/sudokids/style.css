@@ -1,0 +1,36 @@
+:root { --sky: #2f7fae; --tools: #17394f; }
+
+.classic #board { background-image: url(assets/background.webp); }
+.grid {
+    --cell: min((95cqw - 14px) / var(--n), (95cqh - 14px) / var(--n), 88px);
+    display: grid;
+    grid-template-columns: repeat(var(--n), var(--cell));
+    overflow: hidden;
+    background: #fff;
+}
+.cell {
+    height: var(--cell);
+    padding: 0;
+    border: 0 solid var(--line);
+    border-right: 1px solid #a9b1c2;
+    border-bottom: 1px solid #a9b1c2;
+    background: #fff;
+    font-weight: 700;
+    font-size: calc(var(--cell) * .56);
+    line-height: 1;
+    color: #1b5fae;
+}
+.cell.box-right { border-right: 3px solid var(--line); }
+.cell.box-bottom { border-bottom: 3px solid var(--line); }
+.cell.last-col { border-right: 0; }
+.cell.last-row { border-bottom: 0; }
+.cell.given { background: var(--paper-2); color: var(--ink); }
+/* Même ligne, même colonne, même bloc que la case choisie */
+.cell.peer { background: #e3f0fb; }
+.cell.given.peer { background: #dbe3e4; }
+.cell.same { background: #ffe3a3; }
+.cell.chosen { background: var(--gold); }
+.cell.wrong { background: #ffc9c2; }
+.cell:focus-visible { outline-offset: -4px; }
+.num { min-width: 50px; padding: 6px; font-size: 1.4rem; }
+@media (max-width: 560px) { .classic #tools { gap: 7px; } .num { min-width: 0; flex: 1 0 17%; max-width: 72px; } }

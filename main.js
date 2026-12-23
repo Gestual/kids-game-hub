@@ -483,9 +483,8 @@ const Hub = {
         const container = document.getElementById('game-container');
         const iframe = document.getElementById('game-iframe');
         const gamePath = `games/${gameId.replace(/_/g, '-')}/index.html?diff=${diff}&lang=${runLang}`;
-        const ownLevels = Boolean(this.games.find(game => game.id === gameId)?.ownLevels);
-        // Ces jeux ont déjà un bouton retour dans leur barre
-        document.getElementById('close-game').hidden = ownLevels;
+        // Tous les jeux ont un bouton retour dans leur barre
+        document.getElementById('close-game').hidden = true;
 
         // Also update hub's global language if they changed it in the modal
         if (runLang !== this.state.lang) {

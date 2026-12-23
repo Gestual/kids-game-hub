@@ -1,475 +1,167 @@
-let level = 1;
-const maxLevels = 10;
-let currentLanguage = 'en'; // default, will be overridden by Hub
-
-// The expanded items dictionary
-const itemsList = [
-    // Fruits & Veggies
-    { id: 'apple', label: { en: 'apple', fr: 'pomme', es: 'manzana' }, plural: { en: 'apples', fr: 'pommes', es: 'manzanas' }, category: 'food', gender: { fr: 'f', es: 'f' } },
-    { id: 'banana', label: { en: 'banana', fr: 'banane', es: 'plátano' }, plural: { en: 'bananas', fr: 'bananes', es: 'plátanos' }, category: 'food', gender: { fr: 'f', es: 'm' } },
-    { id: 'grapes', label: { en: 'grape', fr: 'raisin', es: 'uva' }, plural: { en: 'grapes', fr: 'raisins', es: 'uvas' }, category: 'food', gender: { fr: 'm', es: 'f' } },
-    { id: 'carrot', label: { en: 'carrot', fr: 'carotte', es: 'zanahoria' }, plural: { en: 'carrots', fr: 'carottes', es: 'zanahorias' }, category: 'food', gender: { fr: 'f', es: 'f' } },
-    { id: 'broccoli', label: { en: 'broccoli', fr: 'brocoli', es: 'brócoli' }, plural: { en: 'broccoli', fr: 'brocolis', es: 'brócolis' }, category: 'food', gender: { fr: 'm', es: 'm' } },
-    { id: 'strawberry', label: { en: 'strawberry', fr: 'fraise', es: 'fresa' }, plural: { en: 'strawberries', fr: 'fraises', es: 'fresas' }, category: 'food', gender: { fr: 'f', es: 'f' } },
-    // Magical/Other
-    { id: 'egg', label: { en: 'egg', fr: 'œuf', es: 'huevo' }, plural: { en: 'eggs', fr: 'œufs', es: 'huevos' }, category: 'magic', gender: { fr: 'm', es: 'm' } },
-    { id: 'mushroom', label: { en: 'mushroom', fr: 'champignon', es: 'champiñón' }, plural: { en: 'mushrooms', fr: 'champignons', es: 'champiñones' }, category: 'magic', gender: { fr: 'm', es: 'm' } },
-    { id: 'crystal', label: { en: 'crystal', fr: 'cristal', es: 'cristal' }, plural: { en: 'crystals', fr: 'cristaux', es: 'cristales' }, category: 'magic', gender: { fr: 'm', es: 'm' } },
-    { id: 'potion', label: { en: 'potion', fr: 'potion', es: 'poción' }, plural: { en: 'potions', fr: 'potions', es: 'pociones' }, category: 'magic', gender: { fr: 'f', es: 'f' } },
-    // Utensils (with specific action verbs)
-    { id: 'spoon', label: { en: 'spoon', fr: 'cuillère', es: 'cuchara' }, plural: { en: 'spoons', fr: 'cuillères', es: 'cucharas' }, category: 'utensil', verb: { en: 'MIX', fr: 'MÉLANGE', es: 'MEZCLA' }, gender: { fr: 'f', es: 'f' } },
-    { id: 'whisk', label: { en: 'whisk', fr: 'fouet', es: 'batidor' }, plural: { en: 'whisks', fr: 'fouets', es: 'batidores' }, category: 'utensil', verb: { en: 'WHIP', fr: 'FOUETTE', es: 'BATE' }, gender: { fr: 'm', es: 'm' } },
-    { id: 'wand', label: { en: 'wand', fr: 'baguette', es: 'varita' }, plural: { en: 'wands', fr: 'baguettes', es: 'varitas' }, category: 'utensil', verb: { en: 'CRUSH', fr: 'ÉCRASE', es: 'APLASTA' }, gender: { fr: 'f', es: 'f' } }
-];
-
-const numberWords = {
-    en: { 1: 'ONE', 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE', 6: 'SIX', 7: 'SEVEN', 8: 'EIGHT', 9: 'NINE', 10: 'TEN' },
-    fr: {
-        m: { 1: 'UN', 2: 'DEUX', 3: 'TROIS', 4: 'QUATRE', 5: 'CINQ', 6: 'SIX', 7: 'SEPT', 8: 'HUIT', 9: 'NEUF', 10: 'DIX' },
-        f: { 1: 'UNE', 2: 'DEUX', 3: 'TROIS', 4: 'QUATRE', 5: 'CINQ', 6: 'SIX', 7: 'SEPT', 8: 'HUIT', 9: 'NEUF', 10: 'DIX' }
-    },
-    es: {
-        m: { 1: 'UN', 2: 'DOS', 3: 'TRES', 4: 'CUATRO', 5: 'CINCO', 6: 'SEIS', 7: 'SIETE', 8: 'OCHO', 9: 'NUEVE', 10: 'DIEZ' },
-        f: { 1: 'UNA', 2: 'DOS', 3: 'TRES', 4: 'CUATRO', 5: 'CINCO', 6: 'SEIS', 7: 'SIETE', 8: 'OCHO', 9: 'NUEVE', 10: 'DIEZ' }
-    }
-};
-
-function getNumberWord(num, lang, genderObj) {
-    if (lang === 'en') return numberWords.en[num] || num.toString();
-    const g = genderObj ? genderObj[lang] : 'm';
-    return numberWords[lang][g][num] || num.toString();
-}
-
-let currentRecipe = []; // Array of { item: itemObject, count: number }
-let cauldronContents = {}; // Map of id -> count
-
-let currentAudio = null;
-
-// Ensure voices are loaded for fallback
-if (window.speechSynthesis) {
-    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
-}
-
-// Speech synthesis helper
-function speak(text, langCode) {
-    // Stop any ongoing audio
-    if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-    }
-    if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-    }
-
-    // Google Translate TTS URL
-    const url = `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=${langCode}&q=${encodeURIComponent(text)}`;
-
-    currentAudio = new Audio(url);
-    currentAudio.play().catch(e => {
-        console.warn("Google TTS failed or offline, falling back to local synthesis.", e);
-        fallbackSpeak(text, langCode);
-    });
-}
-
-function fallbackSpeak(text, langCode) {
-    if (!window.speechSynthesis) return;
-    const msg = new SpeechSynthesisUtterance(text);
-
-    // Map internal lang codes to BCP 47
-    const langMap = { 'en': 'en-US', 'fr': 'fr-FR', 'es': 'es-ES' };
-    msg.lang = langMap[langCode] || 'en-US';
-    msg.rate = 0.9; // Slightly slower for kids
-
-    const voices = window.speechSynthesis.getVoices();
-    const targetLang = msg.lang.toLowerCase();
-
-    // Try to find a female voice using common known female voice names across platforms
-    let femaleVoice = voices.find(v =>
-        v.lang.toLowerCase().startsWith(targetLang) &&
-        (v.name.toLowerCase().includes('female') || v.name.includes('Zira') || v.name.includes('Samantha') || v.name.includes('Amelie') || v.name.includes('Monica') || v.name.includes('Google UK English Female') || v.name.includes('Google US English'))
-    );
-
-    // If no explicit female found, just pick the first matching language
-    if (!femaleVoice) {
-        femaleVoice = voices.find(v => v.lang.toLowerCase().startsWith(targetLang));
-    }
-
-    if (femaleVoice) {
-        msg.voice = femaleVoice;
-    }
-
-    window.speechSynthesis.speak(msg);
-}
-
-
-// Hub Integration
-window.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'languageChanged') {
-        currentLanguage = event.data.language;
-        // Optionally re-translate current UI state here
-    }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-    // Attempt to grab language from URL params immediately (Hub convention)
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('lang')) {
-        currentLanguage = urlParams.get('lang');
-    }
-
-    const potionMaker = document.getElementById('potion-maker');
-    potionMaker.style.cursor = 'pointer';
-    potionMaker.addEventListener('pointerdown', () => {
-        const textContent = document.getElementById('speech-text').textContent;
-        if (textContent) {
-            speak(textContent, currentLanguage);
+// Chaudron Magique : lire la recette et mettre les bons ingrédients, en bonne quantité.
+(() => {
+    const TEXT = {
+        fr: {
+            title: 'Chaudron Magique', begin: 'Touche les ingrédients de la recette pour les mettre dans le chaudron.',
+            rules: ['Lis la recette de la sorcière. Touche la bulle pour l\'écouter.', 'Touche un ingrédient pour le jeter dans le chaudron. Respecte bien la quantité !', 'Certaines recettes demandent aussi un ustensile : cuillère, fouet ou baguette.', 'Réussis 10 potions pour devenir maître des potions.'],
+            potion: (n) => `Potion ${n} sur 10`, good: ['Plouf !', 'Bien vu !', 'Ça bouillonne !'], tooMany: (n) => `Il y a déjà assez de ${n}.`, wrong: (n) => `Pas de ${n} dans cette recette. Relis-la !`, done: 'Miam ! La potion est prête.',
+            win: 'Maître des potions !', detail: (n) => `Tu as réussi 10 potions, dont ${n} sans aucune erreur.`, hint: (n) => `Il manque encore : ${n}.`,
+            add: 'Ajoute', and: ' et ', then: (verb, tool) => `, puis ${verb} avec ${tool}`,
+            one: { m: 'un', f: 'une' }, numbers: ['', '', 'deux', 'trois', 'quatre'],
+            items: { apple: ['pomme', 'pommes', 'f'], banana: ['banane', 'bananes', 'f'], grapes: ['raisin', 'raisins', 'm'], carrot: ['carotte', 'carottes', 'f'], broccoli: ['brocoli', 'brocolis', 'm'], strawberry: ['fraise', 'fraises', 'f'], egg: ['œuf', 'œufs', 'm'], mushroom: ['champignon', 'champignons', 'm'], crystal: ['cristal', 'cristaux', 'm'], potion: ['potion', 'potions', 'f'], spoon: ['cuillère', 'cuillères', 'f', 'mélange'], whisk: ['fouet', 'fouets', 'm', 'fouette'], wand: ['baguette', 'baguettes', 'f', 'écrase'] }
+        },
+        en: {
+            title: 'Magic Cauldron', begin: 'Tap the ingredients in the recipe to put them in the cauldron.',
+            rules: ["Read the witch's recipe. Tap the bubble to hear it.", 'Tap an ingredient to drop it in the cauldron. Watch the quantity!', 'Some recipes need a tool too: spoon, whisk or wand.', 'Make 10 potions to become a potion master.'],
+            potion: (n) => `Potion ${n} of 10`, good: ['Splash!', 'Good eye!', "It's bubbling!"], tooMany: (n) => `There is already enough ${n}.`, wrong: (n) => `No ${n} in this recipe. Read it again!`, done: 'Yummy! The potion is ready.',
+            win: 'Potion master!', detail: (n) => `You made 10 potions, ${n} of them without a single mistake.`, hint: (n) => `Still missing: ${n}.`,
+            add: 'Add', and: ' and ', then: (verb, tool) => `, then ${verb} with ${tool}`,
+            one: { m: 'one', f: 'one', tool: 'a' }, numbers: ['', '', 'two', 'three', 'four'],
+            items: { apple: ['apple', 'apples', 'm'], banana: ['banana', 'bananas', 'm'], grapes: ['grape', 'grapes', 'm'], carrot: ['carrot', 'carrots', 'm'], broccoli: ['broccoli', 'broccoli', 'm'], strawberry: ['strawberry', 'strawberries', 'm'], egg: ['egg', 'eggs', 'm'], mushroom: ['mushroom', 'mushrooms', 'm'], crystal: ['crystal', 'crystals', 'm'], potion: ['potion', 'potions', 'm'], spoon: ['spoon', 'spoons', 'm', 'mix'], whisk: ['whisk', 'whisks', 'm', 'whip'], wand: ['wand', 'wands', 'm', 'crush'] }
+        },
+        es: {
+            title: 'Caldero Mágico', begin: 'Toca los ingredientes de la receta para echarlos al caldero.',
+            rules: ['Lee la receta de la bruja. Toca el globo para escucharla.', 'Toca un ingrediente para echarlo al caldero. ¡Respeta la cantidad!', 'Algunas recetas piden también un utensilio: cuchara, batidor o varita.', 'Prepara 10 pociones para ser maestro de las pociones.'],
+            potion: (n) => `Poción ${n} de 10`, good: ['¡Plof!', '¡Buen ojo!', '¡Está burbujeando!'], tooMany: (n) => `Ya hay suficiente ${n}.`, wrong: (n) => `No hay ${n} en esta receta. ¡Léela otra vez!`, done: '¡Qué rico! La poción está lista.',
+            win: '¡Maestro de las pociones!', detail: (n) => `Has preparado 10 pociones, ${n} sin ningún error.`, hint: (n) => `Todavía falta: ${n}.`,
+            add: 'Añade', and: ' y ', then: (verb, tool) => `, luego ${verb} con ${tool}`,
+            one: { m: 'un', f: 'una' }, numbers: ['', '', 'dos', 'tres', 'cuatro'],
+            items: { apple: ['manzana', 'manzanas', 'f'], banana: ['plátano', 'plátanos', 'm'], grapes: ['uva', 'uvas', 'f'], carrot: ['zanahoria', 'zanahorias', 'f'], broccoli: ['brócoli', 'brócolis', 'm'], strawberry: ['fresa', 'fresas', 'f'], egg: ['huevo', 'huevos', 'm'], mushroom: ['champiñón', 'champiñones', 'm'], crystal: ['cristal', 'cristales', 'm'], potion: ['poción', 'pociones', 'f'], spoon: ['cuchara', 'cucharas', 'f', 'mezcla'], whisk: ['batidor', 'batidores', 'm', 'bate'], wand: ['varita', 'varitas', 'f', 'aplasta'] }
         }
-    });
+    };
+    const t = TEXT[Kit.lang];
+    const TOOLS = ['spoon', 'whisk', 'wand'];
+    const FOODS = Object.keys(t.items).filter((id) => !TOOLS.includes(id));
+    const POTIONS = 10;
+    const SKIP = { easy: 0, medium: 2, hard: 5 }[Kit.difficulty]; // recettes plus longues dès le début
+    const $ = (id) => document.getElementById(id);
 
-    // Slight delay to ensure fonts/layout load before generating first speech
-    setTimeout(initGame, 500);
-});
+    let potion, perfect, mistakes, recipe, sentence, busy, round = 0; // recipe : [{ id, need, got }]
 
-function initGame() {
-    setupLevel();
-}
+    const quantity = (id, n) => {
+        const [one, many, gender] = t.items[id];
+        return n === 1 ? `${(TOOLS.includes(id) && t.one.tool) || t.one[gender]} ${one}` : `${t.numbers[n]} ${many}`;
+    };
 
-function setupLevel() {
-    document.getElementById('current-level').textContent = level;
-    cauldronContents = {}; // clear cauldron
-
-    generateRecipe();
-    updateRecipeUI();
-    populatePantry();
-
-    // Speak the request
-    const speechEl = document.getElementById('speech-text');
-    speak(speechEl.textContent, currentLanguage);
-}
-
-function generateRecipe() {
-    currentRecipe = [];
-    let numIngredients = 1;
-    let maxQuantityPerItem = 1;
-    let requireUtensil = false;
-
-    // Difficulty scaling
-    if (level === 2) { maxQuantityPerItem = 3; }
-    if (level === 3) { numIngredients = 2; maxQuantityPerItem = 2; }
-    if (level >= 4) { numIngredients = 2; maxQuantityPerItem = 3; requireUtensil = true; }
-    if (level >= 6) { numIngredients = 3; maxQuantityPerItem = 4; requireUtensil = true; }
-
-    const availableFoods = itemsList.filter(i => i.category !== 'utensil');
-    const shuffledFoods = [...availableFoods].sort(() => 0.5 - Math.random());
-
-    for (let i = 0; i < numIngredients; i++) {
-        const count = Math.floor(Math.random() * maxQuantityPerItem) + 1;
-        currentRecipe.push({ item: shuffledFoods[i], requiredCount: count });
+    // --- Lecture à voix haute ---
+    let voice;
+    function speak(text) {
+        voice?.pause();
+        window.speechSynthesis?.cancel();
+        if (Kit.muted) return;
+        const local = () => {
+            if (!window.speechSynthesis) return;
+            const message = new SpeechSynthesisUtterance(text);
+            message.lang = { fr: 'fr-FR', en: 'en-US', es: 'es-ES' }[Kit.lang];
+            message.rate = .9;
+            speechSynthesis.speak(message);
+        };
+        const audio = voice = new Audio(`https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=${Kit.lang}&q=${encodeURIComponent(text)}`);
+        // Voix en ligne indisponible : celle de l'appareil, sauf si une autre phrase a commencé entre-temps
+        audio.play().catch(() => { if (audio === voice) local(); });
     }
 
-    if (requireUtensil) {
-        const utensils = itemsList.filter(i => i.category === 'utensil');
-        const randomUtensil = utensils[Math.floor(Math.random() * utensils.length)];
-        currentRecipe.push({ item: randomUtensil, requiredCount: 1 });
+    function makeRecipe() {
+        const step = potion + SKIP;
+        const kinds = step >= 6 ? 3 : step >= 3 ? 2 : 1;
+        const most = step >= 6 ? 4 : step >= 4 || step === 2 ? 3 : step === 3 ? 2 : 1;
+        recipe = Kit.shuffle(FOODS).slice(0, kinds).map((id) => ({ id, need: Kit.rand(1, most), got: 0 }));
+        const foods = recipe.map(({ id, need }) => quantity(id, need));
+        sentence = `${t.add} ${foods.length > 1 ? `${foods.slice(0, -1).join(', ')}${t.and}${foods.at(-1)}` : foods[0]}`;
+        if (step >= 4) {
+            const tool = Kit.pick(TOOLS);
+            recipe.push({ id: tool, need: 1, got: 0 });
+            sentence += t.then(t.items[tool][3], quantity(tool, 1));
+        }
+        sentence += '.';
     }
 
-    buildSentence();
-}
+    function render() {
+        $('board').innerHTML = `<div class="recipe"><button class="speech panel" data-speak>🔊 ${sentence}</button>
+            <div class="needs"><span class="badge">🧪 ${t.potion(potion)}</span>${recipe.map(({ id, need, got }) =>
+                `<span class="need${got === need ? ' done' : ''}"><img src="assets/items/${id}.webp" alt="${t.items[id][0]}">${got}/${need}</span>`).join('')}</div></div>`;
+    }
 
-function buildSentence() {
-    const foodItems = currentRecipe.filter(req => req.item.category !== 'utensil');
-    const utensilItem = currentRecipe.find(req => req.item.category === 'utensil');
+    function renderPantry() {
+        const wanted = recipe.map((r) => r.id);
+        const others = Kit.shuffle(Object.keys(t.items).filter((id) => !wanted.includes(id))).slice(0, 9 - wanted.length);
+        $('tools').innerHTML = `<div class="pantry">${Kit.shuffle([...wanted, ...others]).map((id) =>
+            `<button class="thing" data-thing="${id}" aria-label="${t.items[id][0]}"><img src="assets/items/${id}.webp" alt=""></button>`).join('')}</div>`;
+    }
 
-    const foodParts = foodItems.map(req => {
-        const name = req.requiredCount > 1 ? req.item.plural[currentLanguage] : req.item.label[currentLanguage];
-        const numWord = getNumberWord(req.requiredCount, currentLanguage, req.item.gender);
-        return `${numWord} ${name.toUpperCase()}`;
+    // L'ingrédient saute vers le chaudron, dans la partie gauche du décor.
+    function fly(button) {
+        if (Kit.calm) return;
+        const from = button.getBoundingClientRect(), to = $('board').getBoundingClientRect();
+        const image = button.querySelector('img').cloneNode();
+        image.className = 'flying';
+        Object.assign(image.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+        document.body.append(image);
+        const x = to.left + to.width * .25 - from.left - from.width / 2, y = to.top + to.height * .62 - from.top - from.height / 2;
+        image.animate([{ transform: 'none' }, { transform: `translate(${x * .6}px, ${y - 60}px) rotate(180deg)`, offset: .6 }, { transform: `translate(${x}px, ${y}px) rotate(320deg) scale(.4)`, opacity: .2 }], { duration: 550, easing: 'ease-in' })
+            .finished.finally(() => image.remove());
+    }
+
+    async function add(button) {
+        if (busy) return;
+        const id = button.dataset.thing, line = recipe.find((r) => r.id === id);
+        if (!line || line.got === line.need) {
+            mistakes++;
+            Kit.sound('bad');
+            Kit.say(line ? t.tooMany(t.items[id][1]) : t.wrong(t.items[id][0]), 'bad');
+            button.classList.add('wrong', 'shake');
+            setTimeout(() => button.classList.remove('wrong', 'shake'), 450);
+            return;
+        }
+        line.got++;
+        fly(button);
+        render();
+        Kit.sound('hit');
+        if (recipe.some((r) => r.got < r.need)) {
+            speak(t.items[id][0]);
+            return Kit.say(Kit.pick(t.good), 'good');
+        }
+        busy = true;
+        const current = round;
+        if (!mistakes) {
+            perfect++;
+            Kit.post({ type: 'trophy_step', id: 'potion_master' });
+        }
+        Kit.xp(15);
+        Kit.sound('good');
+        Kit.say(t.done, 'good');
+        await Kit.wait(1500);
+        if (current !== round) return;
+        if (potion === POTIONS) return Kit.end({ title: t.win, detail: t.detail(perfect), reward: { xp: 50 } });
+        potion++;
+        next();
+    }
+
+    function next() {
+        busy = false;
+        mistakes = 0;
+        makeRecipe();
+        render();
+        renderPantry();
+        Kit.say(t.begin);
+        speak(sentence);
+    }
+
+    function play() {
+        round++;
+        potion = 1;
+        perfect = 0;
+        next();
+    }
+
+    document.addEventListener('click', (e) => {
+        const thing = e.target.closest('[data-thing]');
+        if (thing) add(thing);
+        else if (e.target.closest('[data-speak]')) speak(sentence);
     });
 
-    let sentence = "";
-
-    // Assemble the base request for ingredients
-    if (currentLanguage === 'en') {
-        if (foodParts.length === 1) sentence = `ADD ${foodParts[0]}`;
-        else if (foodParts.length === 2) sentence = `ADD ${foodParts[0]} AND ${foodParts[1]}`;
-        else sentence = `ADD ${foodParts[0]}, ${foodParts[1]}, AND ${foodParts[2]}`;
-    } else if (currentLanguage === 'fr') {
-        if (foodParts.length === 1) sentence = `AJOUTE ${foodParts[0]}`;
-        else if (foodParts.length === 2) sentence = `AJOUTE ${foodParts[0]} ET ${foodParts[1]}`;
-        else sentence = `AJOUTE ${foodParts[0]}, ${foodParts[1]} ET ${foodParts[2]}`;
-    } else if (currentLanguage === 'es') {
-        if (foodParts.length === 1) sentence = `AÑADE ${foodParts[0]}`;
-        else if (foodParts.length === 2) sentence = `AÑADE ${foodParts[0]} Y ${foodParts[1]}`;
-        else sentence = `AÑADE ${foodParts[0]}, ${foodParts[1]} Y ${foodParts[2]}`;
-    }
-
-    // Append the action verb if a utensil is required
-    if (utensilItem) {
-        const verb = utensilItem.item.verb[currentLanguage];
-        const toolName = utensilItem.item.label[currentLanguage].toUpperCase();
-
-        if (currentLanguage === 'en') {
-            sentence += ` AND ${verb} WITH A ${toolName}.`;
-        } else if (currentLanguage === 'fr') {
-            // French grammar depends slightly on tool gender, but we'll use a neutral construct or UN/UNE based on tool
-            const article = (toolName === 'CUILLÈRE' || toolName === 'BAGUETTE') ? 'UNE' : 'UN';
-            sentence += ` ET ${verb} AVEC ${article} ${toolName}.`;
-        } else if (currentLanguage === 'es') {
-            const article = (toolName === 'CUCHARA' || toolName === 'VARITA') ? 'UNA' : 'UN';
-            sentence += ` Y ${verb} CON ${article} ${toolName}.`;
-        }
-    } else {
-        sentence += "."; // Just close the sentence if no tool
-    }
-
-    const speechEl = document.getElementById('speech-text');
-    speechEl.textContent = sentence;
-    document.getElementById('speech-bubble').classList.remove('hidden');
-}
-
-function updateRecipeUI() {
-    const tracker = document.getElementById('recipe-tracker');
-    tracker.innerHTML = '';
-    tracker.classList.remove('hidden');
-
-    currentRecipe.forEach(req => {
-        const currentCount = cauldronContents[req.item.id] || 0;
-        const el = document.createElement('div');
-        el.className = `recipe-goal ${currentCount >= req.requiredCount ? 'checked' : ''}`;
-        el.innerHTML = `<img src="assets/items/${req.item.id}.png" draggable="false"> ${currentCount}/${req.requiredCount}`;
-        tracker.appendChild(el);
+    Kit.classic({
+        id: 'monster_chef', text: TEXT, play,
+        hint: () => { const line = recipe.find((r) => r.got < r.need); return line ? t.hint(quantity(line.id, line.need - line.got)) : ''; }
     });
-}
-
-function populatePantry() {
-    const pantry = document.getElementById('pantry-grid');
-    pantry.innerHTML = '';
-
-    // We must include all items necessary for the recipe
-    let requiredItemsSet = new Set(currentRecipe.map(r => r.item.id));
-
-    // Add some random distractors to fill a 3x3 grid (9 items total)
-    let availableList = [...itemsList];
-    let slotsToFill = 9 - requiredItemsSet.size;
-
-    let itemsToDisplay = currentRecipe.map(r => r.item);
-
-    for (let i = 0; i < availableList.length; i++) {
-        if (slotsToFill <= 0) break;
-        if (!requiredItemsSet.has(availableList[i].id)) {
-            itemsToDisplay.push(availableList[i]);
-            slotsToFill--;
-        }
-    }
-
-    // Shuffle the display
-    itemsToDisplay.sort(() => 0.5 - Math.random());
-
-    itemsToDisplay.forEach(itemData => {
-        pantry.appendChild(createDraggable(itemData));
-    });
-}
-
-function createDraggable(itemData) {
-    const el = document.createElement('div');
-    el.className = 'draggable-item';
-
-    const img = document.createElement('img');
-    img.src = `assets/items/${itemData.id}.png`;
-    img.draggable = false; // we handle drag on the container
-    el.appendChild(img);
-
-    el.dataset.id = itemData.id;
-    el.setAttribute('draggable', true);
-
-    // Prevent default touch actions like scoll while grabbing
-    el.style.touchAction = 'none';
-
-    // Tap to speak
-    el.addEventListener('pointerdown', () => {
-        speak(itemData.label[currentLanguage], currentLanguage);
-    });
-
-    // Touch events for mobile
-    ['touchstart', 'touchmove', 'touchend'].forEach(evt => {
-        el.addEventListener(evt, handleTouch, { passive: false });
-    });
-
-    // Desktop drag events
-    el.addEventListener('dragstart', dragStart);
-    el.addEventListener('dragend', dragEnd);
-
-    return el;
-}
-
-// --- Drag & Drop Desktop ---
-function dragStart(e) {
-    e.dataTransfer.setData('text/plain', e.target.dataset.id);
-    setTimeout(() => {
-        e.target.classList.add('dragging');
-    }, 0);
-}
-
-function dragEnd(e) {
-    e.target.classList.remove('dragging');
-}
-
-const dropZone = document.getElementById('drop-zone');
-
-dropZone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-});
-
-dropZone.addEventListener('dragenter', (e) => {
-    e.preventDefault();
-});
-
-dropZone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData('text/plain');
-    handleItemDropped(id);
-});
-
-// --- Touch Mobile Drag & Drop ---
-let dragEl = null;
-let cloneEl = null;
-let startX, startY;
-
-function handleTouch(e) {
-    const touch = e.touches[0] || e.changedTouches[0];
-
-    if (e.type === 'touchstart') {
-        dragEl = e.target;
-        dragEl.classList.add('dragging');
-
-        // Create an absolute clone for visually correct dragging over other elements
-        cloneEl = dragEl.cloneNode(true);
-        cloneEl.style.position = 'fixed';
-        cloneEl.style.zIndex = '9999';
-        cloneEl.style.margin = '0';
-        cloneEl.style.pointerEvents = 'none'; // Crucial so touchmove doesn't hit the clone
-
-        const rect = dragEl.getBoundingClientRect();
-        cloneEl.style.width = rect.width + 'px';
-        cloneEl.style.height = rect.height + 'px';
-        cloneEl.style.left = rect.left + 'px';
-        cloneEl.style.top = rect.top + 'px';
-
-        startX = touch.clientX - rect.left;
-        startY = touch.clientY - rect.top;
-
-        document.body.appendChild(cloneEl);
-
-        // Prevent page scroll
-        if (e.cancelable) e.preventDefault();
-
-    } else if (e.type === 'touchmove') {
-        if (e.cancelable) e.preventDefault(); // Stop scrolling while dragging
-
-        if (cloneEl) {
-            cloneEl.style.left = (touch.clientX - startX) + 'px';
-            cloneEl.style.top = (touch.clientY - startY) + 'px';
-            cloneEl.style.transform = `scale(1.1)`;
-        }
-
-    } else if (e.type === 'touchend') {
-        if (!dragEl) return;
-        dragEl.classList.remove('dragging');
-
-        if (cloneEl) {
-            cloneEl.remove();
-            cloneEl = null;
-        }
-
-        // Check if dropped in drop zone relative to viewport
-        const dropRect = dropZone.getBoundingClientRect();
-        if (touch.clientX >= dropRect.left && touch.clientX <= dropRect.right &&
-            touch.clientY >= dropRect.top && touch.clientY <= dropRect.bottom) {
-            handleItemDropped(dragEl.dataset.id);
-        }
-        dragEl = null;
-    }
-}
-
-function handleItemDropped(itemId) {
-    // Check if this item is part of the recipe
-    const recipeRequirement = currentRecipe.find(r => r.item.id === itemId);
-
-    const currentCount = cauldronContents[itemId] || 0;
-
-    if (recipeRequirement && currentCount < recipeRequirement.requiredCount) {
-        // Correct item dropped!
-        cauldronContents[itemId] = currentCount + 1;
-        updateRecipeUI();
-        speak("Pop!", currentLanguage); // Little feedback sound
-
-        checkWinCondition();
-    } else {
-        // Redundant or wrong item
-        failure();
-    }
-}
-
-function checkWinCondition() {
-    let allMet = true;
-    currentRecipe.forEach(req => {
-        if ((cauldronContents[req.item.id] || 0) < req.requiredCount) {
-            allMet = false;
-        }
-    });
-
-    if (allMet) {
-        success();
-    }
-}
-
-function success() {
-    HubAPI.addXP(15); // more xp for complex recipes
-    const overlay = document.getElementById('feedback-overlay');
-    const text = document.getElementById('feedback-text');
-
-    text.textContent = 'YUMMY!';
-    if (currentLanguage === 'fr') text.textContent = 'MIAM !';
-    if (currentLanguage === 'es') text.textContent = '¡QUÉ RICO!';
-
-    text.style.color = '#2ed573';
-    overlay.classList.remove('hidden');
-    speak(text.textContent, currentLanguage);
-
-    setTimeout(() => {
-        overlay.classList.add('hidden');
-        level++;
-        if (level > maxLevels) {
-            winGame();
-        } else {
-            setupLevel();
-        }
-    }, 2000);
-}
-
-function failure() {
-    const overlay = document.getElementById('feedback-overlay');
-    const text = document.getElementById('feedback-text');
-
-    text.textContent = 'OOPS!';
-    text.style.color = '#ff4757';
-    overlay.classList.remove('hidden');
-
-    setTimeout(() => {
-        overlay.classList.add('hidden');
-    }, 1000);
-}
-
-function winGame() {
-    const text = document.getElementById('speech-text');
-    let winMsg = 'IM FULL! <br> YOU WIN! 🏆';
-    if (currentLanguage === 'fr') winMsg = "JE N'AI PLUS FAIM ! <br> GAGNÉ ! 🏆";
-    if (currentLanguage === 'es') winMsg = "¡ESTOY LLENO! <br> ¡GANASTE! 🏆";
-
-    text.innerHTML = winMsg;
-    speak("You win!", currentLanguage);
-
-    document.getElementById('pantry-grid').innerHTML = '';
-    HubAPI.complete(50);
-    setTimeout(() => HubAPI.close(), 4000);
-}
+})();

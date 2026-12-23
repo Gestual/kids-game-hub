@@ -1,0 +1,45 @@
+:root { --sky: #2f6f68; --tools: #3a2a2e; }
+
+.classic .home { background-image: linear-gradient(rgba(20, 40, 45, .6), rgba(20, 40, 45, .6)), url(assets/background.webp); }
+.classic #board { background-image: url(assets/background.webp); }
+.grid {
+    /* Les indices prennent la place de quelques cases : --hints en donne la profondeur */
+    --cell: min((96cqw - 18px) / (var(--n) + var(--left) * .55), (96cqh - 18px) / (var(--n) + var(--top) * .62), 60px);
+    display: grid;
+    grid-template-columns: auto repeat(var(--n), var(--cell));
+    grid-auto-rows: var(--cell);
+    grid-template-rows: auto;
+    padding: 6px;
+    touch-action: manipulation;
+}
+.clue {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .32em;
+    font-weight: 700;
+    font-size: max(9px, calc(var(--cell) * .48));
+    line-height: 1.12;
+}
+.clue.top { flex-direction: column; gap: 0; padding-bottom: 3px; }
+.clue.side { padding-right: 5px; }
+.clue.ok { color: var(--go-dark); opacity: .55; }
+.cell {
+    padding: 0;
+    border: 0 solid #a9b1c2;
+    border-width: 0 1px 1px 0;
+    background: #fff;
+    font-size: calc(var(--cell) * .55);
+    line-height: 1;
+    color: #8b93a7;
+}
+.cell.first-col { border-left: 3px solid var(--line); }
+.cell.first-row { border-top: 3px solid var(--line); }
+.cell.five-right { border-right: 2px solid var(--line); }
+.cell.five-bottom { border-bottom: 2px solid var(--line); }
+.cell.filled { background: #7a3fa0; }
+.cell.hinted { background: #b8860b; }
+.cell:focus-visible { outline-offset: -3px; }
+.picture { display: grid; width: 170px; height: 170px; margin: 0 auto 14px; border: 3px solid var(--line); background: #fff; }
+.picture i { background: #fff; }
+.picture i.on { background: #7a3fa0; }

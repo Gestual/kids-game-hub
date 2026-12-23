@@ -1,0 +1,26 @@
+:root { --sky: #5a2f86; --tools: #2f1a4d; }
+
+.classic #board { background-image: url(assets/background.webp); }
+.grid {
+    --cell: min((95cqw - 22px) / var(--n), (95cqh - 22px) / var(--n), 66px);
+    display: grid;
+    grid-template-columns: repeat(var(--n), var(--cell));
+    padding: 8px;
+    touch-action: none;
+    cursor: pointer;
+}
+.cell {
+    height: var(--cell);
+    display: grid;
+    place-items: center;
+    border-radius: 24%;
+    font-weight: 700;
+    font-size: calc(var(--cell) * .58);
+}
+.cell.found { background: #a9e5c6; }
+.cell.chosen { background: var(--gold); }
+.classic #tools { gap: 7px; max-height: 34dvh; overflow-y: auto; }
+.word { padding: 2px 12px; border: 2px solid var(--line); border-radius: 11px; background: var(--paper); color: var(--ink); font-weight: 700; }
+.word.found { background: #a9e5c6; text-decoration: line-through; }
+@media (max-width: 560px) { .word { padding: 1px 8px; font-size: .88rem; } }
+@media (max-height: 500px) { .classic #tools { max-height: none; } }
