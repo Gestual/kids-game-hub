@@ -61,7 +61,7 @@
             <div class="actor hero" id="hero"><img src="assets/hero.webp" alt=""></div>
             <div class="actor monster" id="monster" style="right:${6 + (beaten % 3) * 5}%"><img src="../multiple-hunters/assets/monster-${monster}.webp" alt=""></div>`;
         $('tools').innerHTML = `${choices(problem).map((v) => `<button class="btn answer" data-answer="${v}">${v}</button>`).join('')}
-            <span class="badge">👾 ${t.monsters} : ${beaten}/${COUNT}</span>`;
+            <span class="badge">👾 ${Kit.label(t.monsters, `${beaten}/${COUNT}`)}</span>`;
     }
 
     async function answer(button) {

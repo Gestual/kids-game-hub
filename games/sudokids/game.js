@@ -89,7 +89,7 @@
                 i === chosen ? 'chosen' : chosen !== null && grid[chosen] && v === grid[chosen] ? 'same' : chosen !== null && PEERS[chosen].includes(i) && 'peer'].filter(Boolean).join(' ');
             return `<button class="${classes}" data-cell="${i}" aria-label="${t.cell(r + 1, c + 1, v)}">${v || ''}</button>`;
         }).join('')}</div>`;
-        $('left').textContent = `${t.left} : ${grid.filter((v) => !v).length}`;
+        $('left').textContent = Kit.label(t.left, grid.filter((v) => !v).length);
     }
 
     function choose(i) {

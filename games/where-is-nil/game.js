@@ -44,7 +44,7 @@
     const nameOf = (country) => country.name[Kit.lang];
     const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-    let route, step, asked, photo, map, flying, round = 0; // asked : témoins déjà interrogés
+    let route, step, asked, map, flying, round = 0; // asked : témoins déjà interrogés
 
     const CLUES = {
         airport: { icon: '🛫', text: (c) => t.clueAirport(t.continents[c.continent], c.fact[Kit.lang]) },
@@ -55,59 +55,17 @@
     // --- Enquête dans le pays ---
     function showPlace() {
         closeMap();
-        const here = route[step];
+        const here = route[step], id = here.id.toLowerCase(), photo = window.NIL_PHOTOS[id];
         $('board').innerHTML = `<div class="place">
             <section class="report panel">
-                <div class="arrival"><img src="https://flagcdn.com/w160/${here.id.toLowerCase()}.png" alt=""><h2><small>📍 ${t.arrived} · ${t.stop(step + 1)}</small>${nameOf(here)}</h2></div>
+                <div class="arrival"><img src="assets/flags/${id}.png" alt=""><h2><small>📍 ${t.arrived} · ${t.stop(step + 1)}</small>${nameOf(here)}</h2></div>
                 <p>${here.fact[Kit.lang]}</p>
                 <ul class="clues">${asked.map((id) => `<li><img src="assets/witness-${id}.webp" alt="">${CLUES[id].text(route[step + 1])}</li>`).join('')}</ul>
             </section>
-            <div class="side"><figure class="postcard" id="postcard" hidden></figure><img class="nil" src="assets/nil-${POSES[step] || 'caught'}.webp" alt=""></div></div>`;
-        // Sans réseau, le drapeau est remplacé par celui du système.
-        $('board').querySelector('.arrival img').onerror = ({ target }) => {
-            const flag = document.createElement('span');
-            flag.className = 'emoji';
-            flag.textContent = String.fromCodePoint(...[...here.id.toUpperCase()].map((c) => 127397 + c.charCodeAt()));
-            target.replaceWith(flag);
-        };
+            <div class="side"><figure class="postcard"><img src="assets/photos/${id}.webp" alt=""><figcaption>${photo.name || here.monument[Kit.lang]}<a href="${photo.url}" target="_blank" rel="noopener">© ${photo.by}, ${photo.license}</a></figcaption></figure><img class="nil" src="assets/nil-${POSES[step] || 'caught'}.webp" alt=""></div></div>`;
         $('board').style.backgroundImage = `url("assets/place-${PLACES[here.continent]}.webp")`;
-        showPhoto();
         $('tools').innerHTML = `${Object.entries(CLUES).map(([id, { icon }]) => `<button class="btn" data-ask="${id}"${asked.includes(id) ? ' disabled' : ''}>${icon} ${t[id]}</button>`).join('')}
             <button class="btn go" data-map>🗺️ ${t.map}</button>`;
-    }
-
-    const loads = (url) => new Promise((done) => {
-        const image = new Image();
-        image.onload = () => done(true);
-        image.onerror = () => done(false);
-        image.src = url;
-    });
-
-    function showPhoto() {
-        if (!photo || !$('postcard')) return;
-        $('postcard').innerHTML = `<img src="${photo.url}" alt=""><figcaption>${photo.name}</figcaption>`;
-        $('postcard').hidden = false;
-    }
-
-    // Photo du monument (ou de la capitale) sur Wikipédia, montrée comme une carte postale ; sans réseau, pas de carte.
-    async function loadPhoto() {
-        photo = null;
-        const here = route[step], current = round;
-        for (const { [Kit.lang]: name, en: page } of [here.monument, here.capital]) {
-            try {
-                const answer = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page.replace(/ /g, '_'))}`);
-                if (!answer.ok) continue;
-                const { thumbnail, originalimage } = await answer.json();
-                // La version de 960 pixels suffit et se charge bien plus vite que l'original.
-                const urls = [thumbnail?.source.replace(/\/\d+px-/, '/960px-'), originalimage?.source].filter(Boolean);
-                for (const url of urls) {
-                    if (!await loads(url)) continue;
-                    if (current !== round || here !== route[step]) return;
-                    photo = { url, name };
-                    return showPhoto();
-                }
-            } catch { /* pas de réseau : pas de carte postale */ }
-        }
     }
 
     // --- Carte ---
@@ -124,7 +82,7 @@
         for (const country of COUNTRIES) {
             const marker = L.marker(country.latlng, { icon: icon(`pin${country === here ? ' here' : ''}`, country === here ? 24 : 18), title: nameOf(country), alt: nameOf(country) }).addTo(map);
             marker.getElement().style.setProperty('--color', COLORS[country.continent]);
-            marker.bindPopup(`<b>${nameOf(country)}</b><br>${t.capital} : ${country.capital[Kit.lang]}<br><button class="btn go" data-fly="${country.id}">✈️ ${t.fly}</button>`);
+            marker.bindPopup(`<b>${nameOf(country)}</b><br>${Kit.label(t.capital, country.capital[Kit.lang])}<br><button class="btn go" data-fly="${country.id}">✈️ ${t.fly}</button>`);
         }
         $('tools').innerHTML = `<input class="search" type="search" id="search" placeholder="${t.search}" aria-label="${t.search}" autocomplete="off">
             <button class="btn" data-back>🔎 ${t.back}</button><div class="results" id="results"></div>`;
@@ -177,7 +135,6 @@
         }
         step++;
         asked = [];
-        loadPhoto();
         showPlace();
         if (step < STOPS - 1) {
             Kit.sound('good');
@@ -193,7 +150,6 @@
         route = Kit.shuffle(COUNTRIES).slice(0, STOPS);
         step = 0;
         asked = [];
-        loadPhoto();
         showPlace();
     }
 

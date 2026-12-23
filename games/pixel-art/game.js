@@ -41,11 +41,13 @@
             `<button class="stage${done.includes(p.id) ? ' done' : ''}" data-item="${i}">${i + 1}<small>${done.includes(p.id) ? '✓' : '&nbsp;'}</small></button>`).join('')}</div>`;
     }
 
+    const percent = (part) => `${Math.floor(part * 100)}${Kit.lang === 'en' ? '' : '\u00a0'}%`;
+
     function renderTools() {
         const used = [...new Set(cells.filter(Boolean).map((c) => c.id))].sort((a, b) => a - b);
         const left = (id) => cells.some((c) => c && c.id === id && !c.done);
         const all = cells.filter(Boolean);
-        $('tools').innerHTML = `<span class="badge">${t.progress} : ${Math.floor(all.filter((c) => c.done).length / all.length * 100)} %</span>
+        $('tools').innerHTML = `<span class="badge">${Kit.label(t.progress, percent(all.filter((c) => c.done).length / all.length))}</span>
             ${used.map((id) => `<button class="color${left(id) ? '' : ' finished'}" data-color="${id}" style="background:${picture.palette[id]}" aria-label="${t.color(id)}" aria-pressed="${id === color}"><b>${id}</b></button>`).join('')}`;
     }
 

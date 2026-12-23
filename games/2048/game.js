@@ -95,7 +95,7 @@
         board = Array(16).fill(0);
         score = 0;
         reached = over = false;
-        $('tools').innerHTML = `<span class="badge">${t.score} : <span id="score"></span></span><span class="badge">🏆 ${t.best} : <span id="best"></span></span>`;
+        $('tools').innerHTML = `<span class="badge">${Kit.label(t.score, '<span id="score"></span>')}</span><span class="badge">🏆 ${Kit.label(t.best, '<span id="best"></span>')}</span>`;
         addTile();
         addTile();
         render();

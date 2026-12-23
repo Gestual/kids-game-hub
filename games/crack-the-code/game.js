@@ -2,7 +2,7 @@
 (() => {
     const TEXT = {
         fr: {
-            title: 'Crack the Code', begin: 'Choisis 4 symboles, puis valide.',
+            title: 'Perce le code', begin: 'Choisis 4 symboles, puis valide.',
             rules: ['Le coffre cache un code de 4 symboles, tous différents.', 'Propose un code. Un rond vert veut dire : bon symbole, bonne place.', 'Un rond blanc veut dire : bon symbole, mais mauvaise place.', 'Les ronds ne sont pas dans l\'ordre des symboles : à toi de déduire lesquels sont bons !'],
             exact: 'Bonne place', near: 'Mauvaise place', empty: (n) => `Tu as ${n} essais. Le premier se fait au hasard, les suivants à la logique !`, clear: 'Effacer', check: 'Valider',
             feedback: (e, n, left) => `${e} à la bonne place, ${n} mal placé${n > 1 ? 's' : ''}. Encore ${left} essai${left > 1 ? 's' : ''}.`, fill: 'Il faut 4 symboles pour valider.', win: 'Coffre ouvert !', result: (n) => `Code trouvé en ${n} essai${n > 1 ? 's' : ''}.`, lost: 'Coffre verrouillé !', was: 'Le code était :',

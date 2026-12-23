@@ -403,6 +403,8 @@ const Kit = (() => {
         // Message libre au hub, par exemple une étape de trophée
         post,
         get muted() { return muted(); },
+        // « Score : 12 » en français, « Score: 12 » ailleurs
+        label: (name, value) => `${name}${lang === 'fr' ? '\u00a0:' : ':'} ${value}`,
         // XP gagnée pendant la partie, avant la fin
         xp: (amount) => post({ type: 'addXP', amount }),
         // Vrai quand une fenêtre est ouverte ou l'onglet caché.

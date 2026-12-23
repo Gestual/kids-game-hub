@@ -39,12 +39,14 @@
 
     let face, order, basket, tray, broken, paid; // paid : 0 tant que le client n'a pas payé
 
-    const euros = (cents) => `${Kit.number(cents / 100, 2)} €`;
+    // Le symbole € se place devant le prix en anglais
+    const money = (amount) => (Kit.lang === 'en' ? `€${amount}` : `${amount}\u00a0€`);
+    const euros = (cents) => money(Kit.number(cents / 100, 2));
     const sum = (list) => list.reduce((a, b) => a + b, 0);
     const total = () => sum(basket.map((id) => PRICES[id]));
     const image = (id) => `<img src="assets/items/${id}.webp" alt="${t.items[id]}">`;
     const listed = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')}${t.and}${names.at(-1)}` : names[0]);
-    const coin = (value, attribute) => `<button class="money ${value >= 500 ? 'bill' : `coin${value < 100 ? ' cents' : ''}`}" ${attribute}>${value >= 100 ? `${value / 100} €` : `${value} c`}</button>`;
+    const coin = (value, attribute) => `<button class="money ${value >= 500 ? 'bill' : `coin${value < 100 ? ' cents' : ''}`}" ${attribute}>${value >= 100 ? money(value / 100) : `${value} c`}</button>`;
 
     function render() {
         const speech = paid ? t.paid(euros(paid)) : t.order(listed(order.map((id) => t.items[id])));

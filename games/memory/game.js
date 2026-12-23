@@ -41,7 +41,7 @@
     }
 
     function status() {
-        $('tools').innerHTML = `<span class="badge">${t.pairs} : ${found}/${PAIRS}</span><span class="badge">${t.moves} : ${moves}</span>`;
+        $('tools').innerHTML = `<span class="badge">${Kit.label(t.pairs, `${found}/${PAIRS}`)}</span><span class="badge">${Kit.label(t.moves, moves)}</span>`;
     }
 
     function show(i, up) {
