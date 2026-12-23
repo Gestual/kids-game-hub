@@ -16,6 +16,10 @@
             --text: #2F3E46;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Outfit', sans-serif;
             background-color: var(--bg);
@@ -145,69 +149,69 @@
 </head>
 
 <body>
-    <button id="nav-back" onclick="window.location.href='../index.html'">← Back to Hub</button>
+    <button id="nav-back" onclick="window.location.href='../index.html'" data-i18n="back">← Back to Hub</button>
 
     <div class="container">
-        <h1>Parent Control Center</h1>
+        <h1 data-i18n="title">Parent Control Center</h1>
 
         <div class="section">
-            <h2>Player Stats</h2>
+            <h2 data-i18n="stats">Player Stats</h2>
             <div class="grid-inputs">
                 <div class="input-group">
-                    <label>XP</label>
+                    <label data-i18n="xp">XP</label>
                     <input type="number" id="xp-input">
                 </div>
                 <div class="input-group">
-                    <label>Level</label>
+                    <label data-i18n="level">Level</label>
                     <input type="number" id="level-input">
                 </div>
                 <div class="input-group">
-                    <label>Coins</label>
+                    <label data-i18n="coins">Coins</label>
                     <input type="number" id="coins-input">
                 </div>
                 <div class="input-group">
-                    <label>Energy (Max 5)</label>
+                    <label data-i18n="energy">Energy (Max 5)</label>
                     <input type="number" id="energy-input" max="5">
                 </div>
             </div>
             <div class="btn-row" style="margin-top: 15px;">
-                <button onclick="saveStats()">Save Player Stats</button>
+                <button onclick="saveStats()" data-i18n="save_stats">Save Player Stats</button>
             </div>
             <div class="input-group" style="margin-top: 20px;">
                 <label>
-                    <input type="checkbox" id="open-all-games-cb" onchange="localStorage.setItem('admin_open_all_games', this.checked)"> Open every game, without earning stars
+                    <input type="checkbox" id="open-all-games-cb" onchange="localStorage.setItem('admin_open_all_games', this.checked)"> <span data-i18n="open_all">Open every game, without earning stars</span>
                 </label>
             </div>
         </div>
 
         <div class="section">
-            <h2>Focus Mode & Bedtime Lock Settings</h2>
+            <h2 data-i18n="focus_section">Focus Mode & Bedtime Lock Settings</h2>
             <div class="grid-inputs">
                 <div class="input-group">
-                    <label>Active Focus Mode</label>
+                    <label data-i18n="focus">Active Focus Mode</label>
                     <select id="focus-mode-select" style="padding: 10px; border: 2px solid #ddd; border-radius: 10px; font-family: inherit;">
-                        <option value="none">None (Balanced Play)</option>
-                        <option value="math">Math Focus (+100% XP/Coins on Math)</option>
-                        <option value="language">Language Focus (+100% XP/Coins on Language)</option>
-                        <option value="logic">Logic Focus (+100% XP/Coins on Logic)</option>
+                        <option value="none" data-i18n="focus_none">None (Balanced Play)</option>
+                        <option value="math" data-i18n="focus_math">Math Focus (+100% XP/Coins on Math)</option>
+                        <option value="language" data-i18n="focus_language">Language Focus (+100% XP/Coins on Language)</option>
+                        <option value="logic" data-i18n="focus_logic">Logic Focus (+100% XP/Coins on Logic)</option>
                     </select>
                 </div>
                 <div class="input-group">
-                    <label>Bedtime Start Hour</label>
+                    <label data-i18n="bed_start">Bedtime Start Hour</label>
                     <input type="time" id="bedtime-start-input" style="padding: 10px; border: 2px solid #ddd; border-radius: 10px; font-family: inherit;">
                 </div>
                 <div class="input-group">
-                    <label>Bedtime End Hour</label>
+                    <label data-i18n="bed_end">Bedtime End Hour</label>
                     <input type="time" id="bedtime-end-input" style="padding: 10px; border: 2px solid #ddd; border-radius: 10px; font-family: inherit;">
                 </div>
             </div>
             <div class="btn-row" style="margin-top: 15px;">
-                <button onclick="saveFocusAndBedtime()">Save Focus & Bedtime Settings</button>
+                <button onclick="saveFocusAndBedtime()" data-i18n="save_focus">Save Focus & Bedtime Settings</button>
             </div>
         </div>
 
         <div class="section">
-            <h2>Learning Analytics (Play Time Distribution)</h2>
+            <h2 data-i18n="chart">Learning Analytics (Play Time Distribution)</h2>
             <div style="display: flex; justify-content: center; margin-top: 15px; flex-wrap: wrap; gap: 20px; align-items: center;">
                 <canvas id="analytics-chart" width="200" height="200"></canvas>
                 <div id="analytics-legend" style="text-align: left; font-family: inherit;">
@@ -216,34 +220,43 @@
         </div>
 
         <div class="section">
-            <h2>Nonogram Puzzle Creator</h2>
-            <p>Click cells to create a new puzzle pattern.</p>
+            <h2 data-i18n="creator">Nonogram Puzzle Creator</h2>
+            <p data-i18n="creator_help">Click cells to create a new puzzle pattern.</p>
             <div class="input-group" style="margin-bottom: 10px;">
-                <label>Grid Size</label>
+                <label data-i18n="grid_size">Grid Size</label>
                 <select id="grid-size" onchange="createEditGrid()">
-                    <option value="5">5x5 (Easy)</option>
-                    <option value="8">8x8 (Medium)</option>
-                    <option value="10">10x10 (Hard)</option>
+                    <option value="5" data-i18n="g5">5x5 (Easy)</option>
+                    <option value="8" data-i18n="g8">8x8 (Medium)</option>
+                    <option value="10" data-i18n="g10">10x10 (Hard)</option>
                 </select>
             </div>
             <div id="nonogram-creator"></div>
             <div class="btn-row">
-                <button class="secondary" onclick="exportPuzzle()">Export JSON Pin</button>
-                <button class="secondary" onclick="savePuzzle()">Save to Game</button>
+                <button class="secondary" onclick="exportPuzzle()" data-i18n="export">Export JSON Pin</button>
+                <button class="secondary" onclick="savePuzzle()" data-i18n="save_puzzle">Save to Game</button>
             </div>
             <textarea id="puzzle-output"
                 style="width: 100%; height: 60px; margin-top: 10px; border-radius: 10px; padding: 10px; font-family: monospace;"></textarea>
         </div>
 
         <div class="section" style="border-top: 20px solid #f8f9fa; padding-top: 20px;">
-            <h2>Danger Zone</h2>
-            <button class="danger" onclick="resetProgress()">Reset All Progress</button>
+            <h2 data-i18n="danger">Danger Zone</h2>
+            <button class="danger" onclick="resetProgress()" data-i18n="reset">Reset All Progress</button>
         </div>
     </div>
 
     <script src="../data/game-categories.js"></script>
+    <script src="text.js"></script>
     <script>
         let state = JSON.parse(localStorage.getItem('kids_hub_state')) || {};
+        const lang = window.ADMIN_TEXT[state.lang] ? state.lang : 'en';
+        const t = window.ADMIN_TEXT[lang];
+
+        function translatePage() {
+            document.documentElement.lang = lang;
+            document.title = t.page;
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+        }
 
         function loadStats() {
             document.getElementById('xp-input').value = state.xp || 0;
@@ -271,7 +284,7 @@
             localStorage.setItem('admin_bedtime_start', bedtimeStart);
             localStorage.setItem('admin_bedtime_end', bedtimeEnd);
             
-            alert("Focus and Bedtime settings saved!");
+            alert(t.focus_saved);
         }
 
         function formatPlayTime(seconds) {
@@ -283,10 +296,10 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             const categories = [
-                { id: 'math', label: 'Math Games', color: '#6BCB77' },
-                { id: 'language', label: 'Language Games', color: '#00F2FF' },
-                { id: 'logic', label: 'Logic/Coding', color: '#FFD93D' },
-                { id: 'creative', label: 'Creative/Music', color: '#e84393' }
+                { id: 'math', label: t.cat_math, color: '#6BCB77' },
+                { id: 'language', label: t.cat_language, color: '#00F2FF' },
+                { id: 'logic', label: t.cat_logic, color: '#FFD93D' },
+                { id: 'creative', label: t.cat_creative, color: '#e84393' }
             ];
             const data = categories.map(category => Object.entries(state.playSeconds || {})
                 .filter(([gameId]) => window.GAME_CATEGORIES[gameId] === category.id)
@@ -301,7 +314,7 @@
             let startAngle = -Math.PI / 2; // start from top
 
             document.getElementById('analytics-legend').innerHTML = total === 0
-                ? 'No play time recorded yet.'
+                ? t.no_time
                 : categories.map((category, idx) => `
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
                         <span style="display: inline-block; width: 12px; height: 12px; background: ${category.color}; border-radius: 3px;"></span>
@@ -341,11 +354,11 @@
             state.coins = parseInt(document.getElementById('coins-input').value);
             state.energy = parseInt(document.getElementById('energy-input').value);
             localStorage.setItem('kids_hub_state', JSON.stringify(state));
-            alert("Stats saved!");
+            alert(t.stats_saved);
         }
 
         function resetProgress() {
-            if (confirm("Are you sure? This will delete all XP, Coins, and Unlocks!")) {
+            if (confirm(t.confirm_reset)) {
                 localStorage.removeItem('kids_hub_state');
                 // Without this, stars already earned in the islands could never be earned again
                 Object.keys(window.GAME_CATEGORIES).forEach(gameId => localStorage.removeItem(`adventure_${gameId}`));
@@ -385,7 +398,7 @@
             exportPuzzle();
             const pattern = JSON.parse(document.getElementById('puzzle-output').value);
             if (!pattern.some(row => row.includes(1))) {
-                alert("Draw something on the grid first!");
+                alert(t.empty_puzzle);
                 return;
             }
             const size = pattern.length;
@@ -394,10 +407,11 @@
             let customPuzzles = JSON.parse(localStorage.getItem('custom_nonograms')) || { easy: [], medium: [], hard: [] };
             customPuzzles[diff].push(pattern);
             localStorage.setItem('custom_nonograms', JSON.stringify(customPuzzles));
-            alert("Puzzle saved to the game! Kids can now encounter it in Nonogram.");
+            alert(t.puzzle_saved);
         }
 
         window.onload = () => {
+            translatePage();
             loadStats();
             createEditGrid();
         };

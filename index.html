@@ -75,13 +75,7 @@
 
         </main>
 
-        <!-- Kid-Friendly Ad Banner -->
-        <footer id="ad-banner">
-            <div id="ad-placeholder">
-                🌟 Kid-Safe Fun! 🌈
-                <p style="font-size: 0.6rem; margin: 5px 0 0;">(Child-Friendly Advertisement) - v1.1</p>
-            </div>
-        </footer>
+        <footer id="tip-banner"></footer>
 
         <!-- Difficulty Selection Screen -->
         <div id="difficulty-modal" class="hidden">
@@ -91,15 +85,15 @@
                 <div style="margin-bottom: 20px;">
                     <select id="modal-lang-select"
                         style="font-family: inherit; font-size: 1.2rem; padding: 10px; border-radius: 10px; border: 2px solid var(--accent);">
-                        <option value="en">🇺🇸 English</option>
+                        <option value="en">🇬🇧 English</option>
                         <option value="fr">🇫🇷 Français</option>
                         <option value="es">🇪🇸 Español</option>
                     </select>
                 </div>
                 <div class="difficulty-btns">
-                    <button class="diff-btn easy" onclick="Hub.startGameWithDifficulty('easy')">Easy 😊</button>
-                    <button class="diff-btn medium" onclick="Hub.startGameWithDifficulty('medium')">Medium 😎</button>
-                    <button class="diff-btn hard" onclick="Hub.startGameWithDifficulty('hard')">Hard 🦁</button>
+                    <button class="diff-btn easy" data-i18n="easy" onclick="Hub.startGameWithDifficulty('easy')">Easy 😊</button>
+                    <button class="diff-btn medium" data-i18n="medium" onclick="Hub.startGameWithDifficulty('medium')">Medium 😎</button>
+                    <button class="diff-btn hard" data-i18n="hard" onclick="Hub.startGameWithDifficulty('hard')">Hard 🦁</button>
                 </div>
                 <button class="close-modal" onclick="Hub.closeDifficultyModal()">✖</button>
             </div>
