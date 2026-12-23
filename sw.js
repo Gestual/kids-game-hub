@@ -1,10 +1,15 @@
-const CACHE_NAME = 'kids-game-hub-v9';
+const CACHE_NAME = 'kids-game-hub-v10';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
   '/main.js',
   '/data/game-categories.js',
+  '/hub/progression.js',
+  '/hub/shop.js',
+  '/hub/pet.js',
+  '/hub/trophies.js',
+  '/assets/images/archipelago/map.webp',
   '/manifest.json',
   '/assets/icon-192.png',
   '/assets/icon-512.png',

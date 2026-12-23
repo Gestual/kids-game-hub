@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <title>Kids Game Hub</title>
-    <link rel="stylesheet" href="style.css?v=1.4">
+    <link rel="stylesheet" href="style.css?v=1.5">
 
     <!-- PWA Manifest & Theme Color -->
     <link rel="manifest" href="manifest.json">
@@ -54,7 +54,10 @@
                     <option value="es">Español</option>
                 </select>
                 <button id="energy-btn">⚡ <span id="energy-count">5</span></button>
-                <button id="achievements-btn" onclick="Hub.openAchievements()" style="background: var(--glass); border: 2px solid var(--glass-border); color: white; padding: 10px 15px; border-radius: 12px; font-family: var(--font-heading); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; outline: none; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: 0.2s; margin-left: 10px;">🏆</button>
+                <div class="hub-links">
+                    <button type="button" id="shop-btn" class="hub-btn" onclick="Hub.openPersonalize()">🛍️ <span data-i18n="personalize_title">Shop</span></button>
+                    <button type="button" id="trophies-btn" class="hub-btn" onclick="Hub.openAchievements()">🏆</button>
+                </div>
             </div>
         </header>
 
@@ -65,6 +68,10 @@
                     <h2 data-i18n="games_title">Games</h2>
                     <a href="#admin" id="admin-link" onclick="Hub.openAdmin()">Parent Panel</a>
                 </div>
+                <div id="next-goal" class="next-goal"></div>
+                <h3 id="archipelago-title">The archipelago</h3>
+                <div id="archipelago"></div>
+                <h3 id="others-title">Other games</h3>
                 <div id="game-grid"></div>
             </section>
 
@@ -121,8 +128,8 @@
                         onclick="Hub.switchPersonalizeTab('cards')">Avatars</button>
                     <button class="personalize-tab-btn" data-i18n="tab_acc" data-tab="accessories"
                         onclick="Hub.switchPersonalizeTab('accessories')">Accessories</button>
-                    <button class="personalize-tab-btn" data-tab="pet"
-                        onclick="Hub.switchPersonalizeTab('pet')">My Pet 🐣</button>
+                    <button class="personalize-tab-btn" data-i18n="tab_pet" data-tab="pet"
+                        onclick="Hub.switchPersonalizeTab('pet')">My pet</button>
                 </div>
 
                 <div id="personalize-display" class="collectibles-grid">
@@ -130,7 +137,7 @@
                 </div>
 
                 <div class="preview-panel">
-                    <h3>Preview</h3>
+                    <h3 data-i18n="preview">My look</h3>
                     <div id="personalize-preview" class="avatar-circle"
                         style="margin: 10px auto; width: 80px; height: 80px; font-size: 3rem;">🗿</div>
                 </div>
@@ -144,8 +151,10 @@
                 style="background: var(--glass); border: 3px solid var(--accent); border-radius: 20px; padding: 30px; text-align: center; max-width: 80%; box-shadow: 0 0 30px rgba(0,242,255,0.3);">
                 <h2 id="alert-title" style="color: var(--accent); font-size: 2rem; margin-top: 0;">Notice</h2>
                 <p id="alert-msg" style="font-size: 1.2rem; color: white; margin: 20px 0;"></p>
-                <button onclick="document.getElementById('alert-modal').classList.add('hidden')"
-                    style="background: var(--accent); border: none; padding: 10px 30px; border-radius: 10px; font-family: 'Luckiest Guy', cursive; font-size: 1.2rem; cursor: pointer;">OK</button>
+                <div class="alert-actions">
+                    <button type="button" id="alert-cancel" class="hub-btn" hidden></button>
+                    <button type="button" id="alert-ok" class="hub-btn primary">OK</button>
+                </div>
             </div>
         </div>
 
@@ -153,8 +162,8 @@
         <div id="achievements-modal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 2800; display: flex; align-items: center; justify-content: center;">
             <div class="modal-content" style="background: var(--glass); border: 3px solid var(--accent); border-radius: 30px; padding: 30px; text-align: center; max-width: 500px; width: 90%; max-height: 80%; overflow-y: auto; box-shadow: 0 0 35px rgba(0,242,255,0.25);">
                 <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--glass-border); padding-bottom: 10px;">
-                    <h2 style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--accent); margin: 0;">TROPHY ROOM 🏆</h2>
-                    <button class="close-modal" onclick="Hub.closeAchievements()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">✖</button>
+                    <h2 style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--accent); margin: 0;" data-i18n="trophies_title">Trophies 🏆</h2>
+                    <button class="close-modal" onclick="Hub.closeAchievements()">✖</button>
                 </div>
                 <div id="achievements-list" style="display: flex; flex-direction: column; gap: 15px; text-align: left;">
                     <!-- Achievement items will be injected here dynamically -->
@@ -165,7 +174,11 @@
     </div>
 
     <script src="data/game-categories.js"></script>
-    <script src="main.js?v=1.4"></script>
+    <script src="main.js?v=1.5"></script>
+    <script src="hub/progression.js"></script>
+    <script src="hub/shop.js"></script>
+    <script src="hub/pet.js"></script>
+    <script src="hub/trophies.js"></script>
 </body>
 
 </html>

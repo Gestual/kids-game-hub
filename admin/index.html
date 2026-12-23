@@ -175,6 +175,11 @@
             <div class="btn-row" style="margin-top: 15px;">
                 <button onclick="saveStats()">Save Player Stats</button>
             </div>
+            <div class="input-group" style="margin-top: 20px;">
+                <label>
+                    <input type="checkbox" id="open-all-games-cb" onchange="localStorage.setItem('admin_open_all_games', this.checked)"> Open every game, without earning stars
+                </label>
+            </div>
         </div>
 
         <div class="section">
@@ -248,6 +253,8 @@
             document.getElementById('coins-input').value = state.coins || 100;
             document.getElementById('energy-input').value = state.energy || 5;
             
+            document.getElementById('open-all-games-cb').checked = localStorage.getItem('admin_open_all_games') === 'true';
+
             // Load focus mode and bedtime
             document.getElementById('focus-mode-select').value = localStorage.getItem('admin_focus_mode') || 'none';
             document.getElementById('bedtime-start-input').value = localStorage.getItem('admin_bedtime_start') || '';
@@ -342,6 +349,8 @@
         function resetProgress() {
             if (confirm("Are you sure? This will delete all XP, Coins, and Unlocks!")) {
                 localStorage.removeItem('kids_hub_state');
+                // Without this, stars already earned in the islands could never be earned again
+                Object.keys(window.GAME_CATEGORIES).forEach(gameId => localStorage.removeItem(`adventure_${gameId}`));
                 location.reload();
             }
         }
