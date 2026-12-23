@@ -19,60 +19,67 @@ const Hub = {
         pet: null,
         unlockedBadges: [],
         gamesPlayedCounts: {},
-        playSeconds: {}
+        playSeconds: {},
+        starsByGame: {},
+        newGames: [],
+        trophySteps: {},
+        petFood: 3,
+        petAccessories: ['none']
     },
 
     // Game currently open in the iframe
     currentGameId: null,
     currentDifficulty: 'easy',
     focusBonusShown: false,
+    alerts: [],
 
     // Rewards for finishing a game, by difficulty
     starRewards: { easy: 1, medium: 2, hard: 3 },
     coinRewards: { easy: 5, medium: 10, hard: 15 },
+    levelUpCoins: 50,
 
     backgrounds: [
-        { id: 'forest', name: 'Magic Forest', src: 'assets/images/bg-forest.png', unlockLevel: 1 },
-        { id: 'space', name: 'Deep Space', src: 'assets/images/bg-space.png', unlockLevel: 3 },
-        { id: 'ocean', name: 'Blue Ocean', src: 'assets/images/bg-ocean.png', unlockLevel: 5 },
-        { id: 'castle', name: 'Royal Castle', src: 'assets/images/bg-castle.png', unlockLevel: 8 },
-        { id: 'candy_land', name: 'Candy Land', src: 'assets/images/backgrounds/candy_land.png', unlockLevel: 10 },
-        { id: 'dino_jungle', name: 'Dino Jungle', src: 'assets/images/backgrounds/dino_jungle.png', unlockLevel: 12 },
-        { id: 'undersea_city', name: 'Undersea City', src: 'assets/images/backgrounds/undersea_city.png', unlockLevel: 15 },
-        { id: 'winter_wonderland', name: 'Winter Wonderland', src: 'assets/images/backgrounds/winter_wonderland.png', unlockLevel: 18 },
-        { id: 'eiffel', name: 'Paris Tower', src: 'assets/images/backgrounds/eiffel.png', unlockLevel: 20 },
-        { id: 'pyramids', name: 'Pyramids', src: 'assets/images/backgrounds/pyramids.png', unlockLevel: 22 },
-        { id: 'taj', name: 'Taj Mahal', src: 'assets/images/backgrounds/taj_mahal.png', unlockLevel: 25 },
-        { id: 'statue', name: 'Liberty', src: 'assets/images/backgrounds/statue_of_liberty.png', unlockLevel: 28 },
-        { id: 'wall', name: 'Great Wall', src: 'assets/images/backgrounds/great_wall.png', unlockLevel: 30 }
+        { id: 'forest', name: 'Magic Forest', src: 'assets/images/bg-forest.png', price: 0 },
+        { id: 'space', name: 'Deep Space', src: 'assets/images/bg-space.png', price: 30 },
+        { id: 'ocean', name: 'Blue Ocean', src: 'assets/images/bg-ocean.png', price: 60 },
+        { id: 'castle', name: 'Royal Castle', src: 'assets/images/bg-castle.png', price: 105 },
+        { id: 'candy_land', name: 'Candy Land', src: 'assets/images/backgrounds/candy_land.png', price: 135 },
+        { id: 'dino_jungle', name: 'Dino Jungle', src: 'assets/images/backgrounds/dino_jungle.png', price: 165 },
+        { id: 'undersea_city', name: 'Undersea City', src: 'assets/images/backgrounds/undersea_city.png', price: 210 },
+        { id: 'winter_wonderland', name: 'Winter Wonderland', src: 'assets/images/backgrounds/winter_wonderland.png', price: 255 },
+        { id: 'eiffel', name: 'Paris Tower', src: 'assets/images/backgrounds/eiffel.png', price: 285 },
+        { id: 'pyramids', name: 'Pyramids', src: 'assets/images/backgrounds/pyramids.png', price: 315 },
+        { id: 'taj', name: 'Taj Mahal', src: 'assets/images/backgrounds/taj_mahal.png', price: 360 },
+        { id: 'statue', name: 'Liberty', src: 'assets/images/backgrounds/statue_of_liberty.png', price: 405 },
+        { id: 'wall', name: 'Great Wall', src: 'assets/images/backgrounds/great_wall.png', price: 435 }
     ],
 
     cards: [
-        { id: 'warrior', name: 'Stone Warrior', icon: '🗿', rarity: 'common', unlockLevel: 1 },
-        { id: 'alien', name: 'Friendly Alien', src: 'assets/images/avatars/alien.png', rarity: 'common', unlockLevel: 2 },
-        { id: 'robot', name: 'Tiny Bot', src: 'assets/images/avatars/robot.png', rarity: 'rare', unlockLevel: 4 },
-        { id: 'princess', name: 'Fairy Princess', src: 'assets/images/avatars/princess.png', rarity: 'epic', unlockLevel: 6 },
-        { id: 'ninja_cat', name: 'Ninja Cat', src: 'assets/images/avatars/ninja_cat.png', rarity: 'legendary', unlockLevel: 10 },
-        { id: 'dragon', name: 'Fire Dragon', icon: '🐉', rarity: 'rare', unlockLevel: 3 },
-        { id: 'unicorn', name: 'Magic Unicorn', icon: '🦄', rarity: 'epic', unlockLevel: 5 },
-        { id: 'phoenix', name: 'Golden Phoenix', icon: '🔥', rarity: 'legendary', unlockLevel: 8 }
+        { id: 'warrior', name: 'Stone Warrior', icon: '🗿', rarity: 'common', price: 0 },
+        { id: 'alien', name: 'Friendly Alien', src: 'assets/images/avatars/alien.png', rarity: 'common', price: 15 },
+        { id: 'robot', name: 'Tiny Bot', src: 'assets/images/avatars/robot.png', rarity: 'rare', price: 45 },
+        { id: 'princess', name: 'Fairy Princess', src: 'assets/images/avatars/princess.png', rarity: 'epic', price: 75 },
+        { id: 'ninja_cat', name: 'Ninja Cat', src: 'assets/images/avatars/ninja_cat.png', rarity: 'legendary', price: 135 },
+        { id: 'dragon', name: 'Fire Dragon', icon: '🐉', rarity: 'rare', price: 30 },
+        { id: 'unicorn', name: 'Magic Unicorn', icon: '🦄', rarity: 'epic', price: 60 },
+        { id: 'phoenix', name: 'Golden Phoenix', icon: '🔥', rarity: 'legendary', price: 105 }
     ],
 
     accessories: {
         hats: [
-            { id: 'none', name: 'No Hat', icon: '❌', unlockLevel: 1 },
-            { id: 'wizard', name: 'Wizard Hat', icon: '🧙', unlockLevel: 3 },
-            { id: 'cowboy', name: 'Cowboy Hat', icon: '🤠', unlockLevel: 5 },
-            { id: 'cap', name: 'Cool Cap', icon: '🧢', unlockLevel: 7 },
-            { id: 'crown', name: 'Royal Crown', icon: '👑', unlockLevel: 10 },
-            { id: 'tophat', name: 'Top Hat', icon: '🎩', unlockLevel: 15 }
+            { id: 'none', name: 'No Hat', icon: '❌', price: 0 },
+            { id: 'wizard', name: 'Wizard Hat', icon: '🧙', price: 30 },
+            { id: 'cowboy', name: 'Cowboy Hat', icon: '🤠', price: 60 },
+            { id: 'cap', name: 'Cool Cap', icon: '🧢', price: 90 },
+            { id: 'crown', name: 'Royal Crown', icon: '👑', price: 135 },
+            { id: 'tophat', name: 'Top Hat', icon: '🎩', price: 210 }
         ],
         glasses: [
-            { id: 'none', name: 'No Glasses', icon: '❌', unlockLevel: 1 },
-            { id: 'shades', name: 'Cool Shades', icon: '🕶️', unlockLevel: 4 },
-            { id: 'nerd', name: 'Nerd Specs', icon: '🤓', unlockLevel: 6 },
-            { id: 'monocle', name: 'Monocle', icon: '🧐', unlockLevel: 12 },
-            { id: 'mask', name: 'Hero Mask', icon: '🎭', unlockLevel: 20 }
+            { id: 'none', name: 'No Glasses', icon: '❌', price: 0 },
+            { id: 'shades', name: 'Cool Shades', icon: '🕶️', price: 45 },
+            { id: 'nerd', name: 'Nerd Specs', icon: '🤓', price: 75 },
+            { id: 'monocle', name: 'Monocle', icon: '🧐', price: 165 },
+            { id: 'mask', name: 'Hero Mask', icon: '🎭', price: 285 }
         ]
     },
 
@@ -113,7 +120,16 @@ const Hub = {
                 detective: "Express Detective"
             },
             admin: "Parent Panel",
-            personalize_title: "Personalize"
+            personalize_title: "Shop",
+            tab_pet: "My pet",
+            preview: "My look",
+            trophies_title: "Trophies 🏆",
+            no_energy: "No energy left! 1 ⚡ comes back every minute.",
+            level_up: (n) => `Level ${n}!`,
+            level_up_msg: (coins) => `+${coins} 💰 for the shop`,
+            cancel: "Cancel",
+            focus_title: "Focus bonus!",
+            focus_msg: "XP and coins are doubled in this game."
         },
         fr: {
             title: "Gamer Hub",
@@ -149,7 +165,16 @@ const Hub = {
             },
             admin: "Espace Parents",
             select_difficulty: "Choisir la difficulté",
-            personalize_title: "Personnaliser"
+            personalize_title: "Boutique",
+            tab_pet: "Mon animal",
+            preview: "Mon look",
+            trophies_title: "Trophées 🏆",
+            no_energy: "Plus d'énergie ! 1 ⚡ revient chaque minute.",
+            level_up: (n) => `Niveau ${n} !`,
+            level_up_msg: (coins) => `+${coins} 💰 pour la boutique`,
+            cancel: "Annuler",
+            focus_title: "Bonus Focus !",
+            focus_msg: "L'XP et les pièces sont doublées dans ce jeu."
         },
         es: {
             title: "Gamer Hub",
@@ -185,7 +210,16 @@ const Hub = {
             },
             admin: "Panel de Padres",
             select_difficulty: "Elegir Dificultad",
-            personalize_title: "Personalizar"
+            personalize_title: "Tienda",
+            tab_pet: "Mi mascota",
+            preview: "Mi look",
+            trophies_title: "Trofeos 🏆",
+            no_energy: "¡Sin energía! Vuelve 1 ⚡ cada minuto.",
+            level_up: (n) => `¡Nivel ${n}!`,
+            level_up_msg: (coins) => `+${coins} 💰 para la tienda`,
+            cancel: "Cancelar",
+            focus_title: "¡Bonus Focus!",
+            focus_msg: "La XP y las monedas se duplican en este juego."
         }
     },
 
@@ -217,6 +251,7 @@ const Hub = {
         this.loadState();
         this.checkBedtimeLock();
         this.detectLanguage();
+        this.initProgression();
         this.renderHub();
         this.applyBackground();
         this.startTimers();
@@ -247,9 +282,12 @@ const Hub = {
                     case 'game_complete':
                         this.completeGame(event.data);
                         break;
+                    case 'trophy_step':
+                        this.state.trophySteps[event.data.id] = (this.state.trophySteps[event.data.id] || 0) + 1;
+                        this.checkAchievements();
+                        break;
                     case 'closeGame':
                         this.closeGame();
-                        this.checkUnlocks();
                         break;
                     case 'gameReady':
                         // Cross-origin fix: Game tells us it's ready
@@ -285,12 +323,14 @@ const Hub = {
         }
 
         this.state.coins += (coins ?? this.coinRewards[this.currentDifficulty]) * multiplier;
-        this.state.stars += stars ?? this.starRewards[this.currentDifficulty];
+        this.state.petFood++;
+        this.earnStars(gameId, stars ?? this.starRewards[this.currentDifficulty]);
         this.addXP(xp);
 
         if (multiplier > 1 && !this.focusBonusShown) {
             this.focusBonusShown = true;
-            this.showAlert("🎯 Focus Mode Bonus!", `Double XP & Coins for ${this.getGameCategory(gameId).toUpperCase()} games!`);
+            const t = this.text(this.translations);
+            this.showAlert(`🎯 ${t.focus_title}`, t.focus_msg);
         }
 
         this.checkAchievements();
@@ -341,7 +381,8 @@ const Hub = {
 
     detectLanguage() {
         const browserLang = navigator.language.split('-')[0];
-        if (this.translations[browserLang]) {
+        const hasSave = localStorage.getItem('kids_hub_state') !== null;
+        if (!hasSave && this.translations[browserLang]) {
             this.state.lang = browserLang;
         }
         document.getElementById('lang-select').value = this.state.lang;
@@ -357,23 +398,14 @@ const Hub = {
 
         document.getElementById('close-game').addEventListener('click', () => {
             this.closeGame();
-            this.checkUnlocks();
         });
 
         // Keep changes saved from the parent panel in another tab
         window.addEventListener('storage', (e) => {
             if (e.key !== 'kids_hub_state') return;
             this.loadState();
+            this.renderHub();
             this.updateUI();
-        });
-
-        // Event delegation for game launched
-        document.getElementById('game-grid').addEventListener('click', (e) => {
-            const card = e.target.closest('.game-card');
-            if (card) {
-                const gameId = card.dataset.gameId;
-                this.launchGame(gameId);
-            }
         });
 
         document.querySelectorAll('.tab-btn, .personalize-tab-btn').forEach(btn => {
@@ -387,29 +419,15 @@ const Hub = {
         });
     },
 
-    renderHub() {
-        const grid = document.getElementById('game-grid');
-        const t = this.translations[this.state.lang] || this.translations.en;
-        grid.innerHTML = '';
-
-        this.games.forEach(game => {
-            const card = document.createElement('div');
-            card.className = 'game-card';
-            card.dataset.gameId = game.id;
-            card.style.borderTop = `4px solid ${game.color}`;
-            card.innerHTML = `
-                <div class="game-icon">${game.icon}</div>
-                <div class="game-title">${t.games[game.id] || game.id}</div>
-                <div class="game-status">${t.play}</div>
-            `;
-            grid.appendChild(card);
-        });
-    },
-
     launchGame(gameId) {
+        if (!this.isGameUnlocked(gameId)) {
+            this.showLocked(gameId);
+            return;
+        }
+
         const t = this.translations[this.state.lang] || this.translations.en;
         if (this.state.energy <= 0) {
-            this.showAlert(t.energy || "Energy", "No energy left! Wait for it to recharge.");
+            this.showAlert(t.energy, t.no_energy);
             return;
         }
 
@@ -450,6 +468,7 @@ const Hub = {
 
         this.currentGameId = gameId;
         this.currentDifficulty = diff;
+        this.state.newGames = this.state.newGames.filter((id) => id !== gameId);
         this.focusBonusShown = false;
         this.closeDifficultyModal();
 
@@ -468,10 +487,36 @@ const Hub = {
         window.location.href = 'admin/index.html';
     },
 
-    showAlert(title, msg) {
+    // Messages wait for their turn, and never cover a game in progress
+    showAlert(title, msg, { party = false, yes, onYes } = {}) {
+        this.alerts.push({ title, msg, party, yes, onYes });
+        this.nextAlert();
+    },
+
+    nextAlert() {
+        const modal = document.getElementById('alert-modal');
+        if (this.currentGameId || !this.alerts.length || !modal.classList.contains('hidden')) return;
+
+        const { title, msg, party, yes, onYes } = this.alerts.shift();
+        const ok = document.getElementById('alert-ok');
+        const cancel = document.getElementById('alert-cancel');
         document.getElementById('alert-title').innerHTML = title;
         document.getElementById('alert-msg').innerHTML = msg;
-        document.getElementById('alert-modal').classList.remove('hidden');
+        ok.textContent = yes || 'OK';
+        cancel.textContent = this.text(this.translations).cancel;
+        cancel.hidden = !onYes;
+        const close = () => {
+            modal.classList.add('hidden');
+            this.nextAlert();
+        };
+        cancel.onclick = close;
+        ok.onclick = () => {
+            if (onYes) onYes();
+            close();
+        };
+        modal.classList.remove('hidden');
+        ok.focus();
+        if (party) this.burstConfetti();
     },
 
     closeGame() {
@@ -482,6 +527,8 @@ const Hub = {
         this.currentGameId = null;
         this.saveState();
         this.updateUI('stats'); // Ensure UI reflects any XP gains
+        this.renderHub();
+        this.nextAlert();
     },
 
     openPersonalize() {
@@ -501,137 +548,6 @@ const Hub = {
             btn.classList.toggle('active', btn.dataset.tab === tab);
         });
         this.renderPersonalize();
-    },
-
-    renderPersonalize() {
-        const display = document.getElementById('personalize-display');
-        display.innerHTML = '';
-
-        if (this.activeTab === 'backgrounds') {
-            this.backgrounds.forEach(bg => {
-                const isUnlocked = this.state.unlockedBackgrounds.includes(bg.id);
-                const isActive = this.state.currentBackground === bg.id;
-                const item = document.createElement('div');
-                item.className = `collectible-item ${isUnlocked ? '' : 'locked'} ${isActive ? 'active' : ''}`;
-                item.innerHTML = `
-                    <img src="${bg.src}" alt="${bg.name}">
-                    ${isUnlocked ? '' : `<div class="lock-overlay">🔒<div style="font-size:0.6rem">LVL ${bg.unlockLevel}</div></div>`}
-                    <div class="collectible-name">${bg.name}</div>
-                `;
-                if (isUnlocked) item.onclick = () => this.selectBackground(bg.id);
-                display.appendChild(item);
-            });
-        } else if (this.activeTab === 'cards') {
-            this.cards.forEach(card => {
-                const isUnlocked = this.state.unlockedCards.includes(card.id);
-                const isActive = this.state.currentAvatar === card.id;
-                const item = document.createElement('div');
-                item.className = `collectible-item ${isUnlocked ? '' : 'locked'} rarity-${card.rarity} ${isActive ? 'active' : ''}`;
-
-                let content = '';
-                if (card.icon) {
-                    content = `<div class="card-icon" style="font-size: 2.5rem">${card.icon}</div>`;
-                } else {
-                    content = `<img src="${card.src}" alt="${card.name}" style="width: 80%; height: 80%; object-fit: contain;">`;
-                }
-
-                item.innerHTML = `
-                    ${content}
-                    ${isUnlocked ? '' : `<div class="lock-overlay">🔒<div style="font-size:0.6rem">LVL ${card.unlockLevel}</div></div>`}
-                    <div class="collectible-name">${card.name}</div>
-                `;
-                if (isUnlocked) item.onclick = () => this.selectAvatar(card.id);
-                display.appendChild(item);
-            });
-        } else if (this.activeTab === 'accessories') {
-            ['hats', 'glasses'].forEach(type => {
-                const header = document.createElement('div');
-                header.className = 'collectibles-header';
-                header.textContent = type.charAt(0).toUpperCase() + type.slice(1);
-                header.style.gridColumn = '1 / -1';
-                header.style.color = 'var(--accent)';
-                header.style.marginTop = '10px';
-                display.appendChild(header);
-
-                this.accessories[type].forEach(acc => {
-                    const isUnlocked = this.state.unlockedAccessories[type].includes(acc.id);
-                    const isActive = this.state.currentAccessories[type === 'hats' ? 'hat' : 'glasses'] === acc.id;
-                    const item = document.createElement('div');
-                    item.className = `collectible-item ${isUnlocked ? '' : 'locked'} ${isActive ? 'active' : ''}`;
-                    item.innerHTML = `
-                        <div class="card-icon" style="font-size: 2.5rem">${acc.icon}</div>
-                        ${isUnlocked ? '' : `<div class="lock-overlay">🔒<div style="font-size:0.6rem">LVL ${acc.unlockLevel}</div></div>`}
-                        <div class="collectible-name">${acc.name}</div>
-                    `;
-                    if (isUnlocked) item.onclick = () => this.selectAccessory(type, acc.id);
-                    display.appendChild(item);
-                });
-            });
-        } else if (this.activeTab === 'pet') {
-            const petContainer = document.createElement('div');
-            petContainer.style.gridColumn = '1 / -1';
-            petContainer.style.display = 'flex';
-            petContainer.style.flexDirection = 'column';
-            petContainer.style.alignItems = 'center';
-            petContainer.style.padding = '20px';
-            petContainer.style.background = 'rgba(255, 255, 255, 0.03)';
-            petContainer.style.borderRadius = '20px';
-            petContainer.style.border = '2px dashed var(--glass-border)';
-            petContainer.style.textAlign = 'center';
-
-            if (!this.state.pet) {
-                petContainer.innerHTML = `
-                    <div style="font-size: 5rem; margin-bottom: 10px; animation: bounce 2s infinite;">🥚</div>
-                    <h3 style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--accent); margin: 0 0 10px;">Adopt a Magical Pet!</h3>
-                    <p style="font-size: 1rem; color: #aaa; max-width: 400px; margin: 0 0 20px;">Purchase a mystery egg using your coins. Feed and play with your pet to help it hatch into a legendary companion!</p>
-                    <button onclick="Hub.adoptPet()" style="background: linear-gradient(135deg, var(--accent-secondary), var(--accent)); color: #000; font-family: var(--font-heading); font-size: 1.3rem; border: none; padding: 12px 30px; border-radius: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);">Adopt Egg (100 💰)</button>
-                `;
-            } else {
-                const pet = this.state.pet;
-                let petEmoji = '🥚';
-                let petName = 'Magical Egg';
-                let instructions = 'Feed or play with your egg to help it hatch!';
-                
-                if (pet.stage === 'baby') {
-                    petEmoji = '🐥';
-                    petName = 'Baby Chick';
-                    instructions = 'Keep growing your pet to unlock its teen form!';
-                } else if (pet.stage === 'teen') {
-                    petEmoji = '🦖';
-                    petName = 'Teen Dino';
-                    instructions = 'Your pet is growing strong! Reach 100% to evolve to a Legendary Dragon!';
-                } else if (pet.stage === 'adult') {
-                    petEmoji = '🐉';
-                    petName = 'Legendary Dragon';
-                    instructions = 'Your pet has reached its final form! Max Level Achieved 🏆';
-                }
-
-                const progress = pet.progress || 0;
-
-                petContainer.innerHTML = `
-                    <div style="font-size: 6rem; margin-bottom: 15px; animation: float 3s ease-in-out infinite;">${petEmoji}</div>
-                    <h3 style="font-family: var(--font-heading); font-size: 2rem; color: var(--accent); margin: 0 0 5px;">${petName}</h3>
-                    <div style="font-size: 1.1rem; color: var(--accent-secondary); font-weight: bold; margin-bottom: 15px;">Level ${pet.level || 1} (${pet.stage.toUpperCase()})</div>
-                    
-                    ${pet.stage !== 'adult' ? `
-                        <div style="width: 100%; max-width: 300px; height: 20px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; position: relative; margin-left: auto; margin-right: auto;">
-                            <div style="width: ${progress}%; height: 100%; background: linear-gradient(90deg, var(--accent-tertiary), var(--accent)); transition: width 0.3s ease;"></div>
-                            <span style="position: absolute; width: 100%; text-align: center; left: 0; top: 0; font-size: 0.8rem; font-weight: bold; line-height: 20px; color: white;">${progress}%</span>
-                        </div>
-                        <p style="font-size: 0.9rem; color: #888; margin: 0 0 20px;">${instructions}</p>
-                        
-                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-                            <button onclick="Hub.feedPet()" style="background: var(--glass); border: 2px solid var(--accent); color: white; padding: 10px 20px; border-radius: 12px; font-family: 'Luckiest Guy', cursive; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">🍎 Feed (10 💰)</button>
-                            <button onclick="Hub.playWithPet()" style="background: var(--glass); border: 2px solid var(--accent-secondary); color: white; padding: 10px 20px; border-radius: 12px; font-family: 'Luckiest Guy', cursive; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">⚽ Play (3 ⚡)</button>
-                        </div>
-                    ` : `
-                        <p style="font-size: 1.1rem; color: #00ff88; margin: 10px 0; font-family: 'Luckiest Guy', cursive;">🏆 Max Level Achieved! 🐉</p>
-                        <p style="font-size: 0.9rem; color: #888; margin: 0 0 20px;">Your dragon is happy and fully grown!</p>
-                    `}
-                `;
-            }
-            display.appendChild(petContainer);
-        }
     },
 
     updatePersonalizePreview() {
@@ -714,31 +630,6 @@ const Hub = {
         bgLayer.style.backgroundImage = `url('${bg.src}')`;
     },
 
-    checkUnlocks() {
-        let changed = false;
-        this.backgrounds.forEach(bg => {
-            if (this.state.level >= bg.unlockLevel && !this.state.unlockedBackgrounds.includes(bg.id)) {
-                this.state.unlockedBackgrounds.push(bg.id);
-                changed = true;
-            }
-        });
-        this.cards.forEach(card => {
-            if (this.state.level >= card.unlockLevel && !this.state.unlockedCards.includes(card.id)) {
-                this.state.unlockedCards.push(card.id);
-                changed = true;
-            }
-        });
-        Object.keys(this.accessories).forEach(type => {
-            this.accessories[type].forEach(acc => {
-                if (this.state.level >= acc.unlockLevel && !this.state.unlockedAccessories[type].includes(acc.id)) {
-                    this.state.unlockedAccessories[type].push(acc.id);
-                    changed = true;
-                }
-            });
-        });
-        if (changed) this.saveState();
-    },
-
     addXP(amount) {
         const startLevel = this.state.level;
         this.state.xp += amount * this.getFocusMultiplier();
@@ -747,23 +638,13 @@ const Hub = {
             this.state.level++;
         }
         if (this.state.level > startLevel) {
-            this.checkUnlocks();
-            this.showLevelUp();
+            const coins = (this.state.level - startLevel) * this.levelUpCoins;
+            const t = this.text(this.translations);
+            this.state.coins += coins;
+            this.showAlert(`🌟 ${t.level_up(this.state.level)}`, t.level_up_msg(coins), { party: true });
         }
         this.saveState();
         this.updateUI('stats');
-    },
-
-    showLevelUp() {
-        const toast = document.createElement('div');
-        toast.className = 'level-up-toast';
-        toast.innerHTML = `
-            <h1>LEVEL UP! 🌟</h1>
-            <p>You reached Level ${this.state.level}!</p>
-            <button onclick="this.parentElement.remove()" style="margin-top:20px; padding:10px 20px; border-radius:15px; border:none; background:white; color:var(--accent-tertiary); font-weight:bold; cursor:pointer;">AWESOME!</button>
-        `;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 5000);
     },
 
     updateUI(component = 'all') {
@@ -794,10 +675,11 @@ const Hub = {
         if (component === 'all' || component === 'modals') {
             const adminLink = document.getElementById('admin-link');
             if (adminLink) adminLink.textContent = t.admin;
-            const diffTitle = document.querySelector('#difficulty-modal h2');
-            if (diffTitle) diffTitle.textContent = t.select_difficulty;
-            const gamesTitle = document.querySelector('[data-i18n="games_title"]');
-            if (gamesTitle) gamesTitle.textContent = t.games_title;
+            document.getElementById('shop-btn').setAttribute('aria-label', t.personalize_title);
+            document.getElementById('trophies-btn').setAttribute('aria-label', t.trophies_title);
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                el.textContent = t[el.dataset.i18n];
+            });
         }
     },
 
@@ -819,87 +701,6 @@ const Hub = {
             seconds[this.currentGameId] = (seconds[this.currentGameId] || 0) + 1;
             if (seconds[this.currentGameId] % 5 === 0) this.saveState();
         }, 1000);
-    },
-
-    adoptPet() {
-        if (this.state.coins < 100) {
-            this.showAlert("Not Enough Coins 💰", "You need 100 coins to adopt a pet egg. Keep playing games to earn more!");
-            return;
-        }
-        this.state.coins -= 100;
-        this.state.pet = { stage: 'egg', progress: 0, level: 1 };
-        this.saveState();
-        this.updateUI('stats');
-        this.renderPersonalize();
-        this.burstConfetti();
-        this.showAlert("Adopted! 🐣", "You adopted a Magical Pet Egg! Feed and play with it to hatch it.");
-    },
-
-    feedPet() {
-        if (!this.state.pet) return;
-        if (this.state.coins < 10) {
-            this.showAlert("Not Enough Coins 💰", "You need 10 coins to feed your pet.");
-            return;
-        }
-        this.state.coins -= 10;
-        this.state.pet.progress = (this.state.pet.progress || 0) + 15;
-        this.saveState();
-        this.updateUI('stats');
-
-        if (this.state.pet.progress >= 100) {
-            this.evolvePet();
-        } else {
-            this.renderPersonalize();
-        }
-    },
-
-    playWithPet() {
-        if (!this.state.pet) return;
-        if (this.state.energy < 3) {
-            this.showAlert("Not Enough Energy ⚡", "You need at least 3 energy to play with your pet. Energy recharges every minute!");
-            return;
-        }
-        this.state.energy -= 3;
-        this.state.pet.progress = (this.state.pet.progress || 0) + 25;
-        this.saveState();
-        this.updateUI('energy');
-
-        if (this.state.pet.progress >= 100) {
-            this.evolvePet();
-        } else {
-            this.renderPersonalize();
-        }
-    },
-
-    evolvePet() {
-        const pet = this.state.pet;
-        let oldStage = pet.stage;
-        let newStage = 'baby';
-        let title = 'Hatched! 🐣';
-        let msg = 'Your mystery egg hatched into a cute Baby Chick! 🐥';
-
-        if (oldStage === 'egg') {
-            newStage = 'baby';
-            pet.level = 2;
-        } else if (oldStage === 'baby') {
-            newStage = 'teen';
-            pet.level = 3;
-            title = 'Evolved! 🦖';
-            msg = 'Your baby chick grew into a strong Teen Dino!';
-        } else if (oldStage === 'teen') {
-            newStage = 'adult';
-            pet.level = 4;
-            title = 'Legendary Evolved! 🐉';
-            msg = 'Your pet Dino evolved into a majestic, fully grown Legendary Dragon! 🏆';
-        }
-
-        pet.stage = newStage;
-        pet.progress = 0;
-        this.saveState();
-        this.renderPersonalize();
-        this.burstConfetti();
-        this.showAlert(title, msg);
-        this.checkAchievements();
     },
 
     burstConfetti() {
@@ -1004,131 +805,6 @@ const Hub = {
                 lockOverlay.remove();
             }
         }
-    },
-
-    openAchievements() {
-        document.getElementById('achievements-modal').classList.remove('hidden');
-        this.renderAchievements();
-    },
-
-    closeAchievements() {
-        document.getElementById('achievements-modal').classList.add('hidden');
-    },
-
-    renderAchievements() {
-        const list = document.getElementById('achievements-list');
-        list.innerHTML = '';
-        
-        const badges = [
-            {
-                id: 'math_genius',
-                name: 'Math Genius 🔢',
-                desc: 'Play math games (SudoKids, Hero Calculus, or Target Sum) 3 times.',
-                current: () => this.countPlayed('math'),
-                target: 3,
-                reward: 'Unlocks legendary Golden Phoenix avatar!'
-            },
-            {
-                id: 'logic_master',
-                name: 'Logic Master 🤖',
-                desc: 'Complete at least one Coding Adventure mission.',
-                current: () => this.state.gamesPlayedCounts['coding_adventure'] || 0,
-                target: 1,
-                reward: 'Unlocks Undersea City background!'
-            },
-            {
-                id: 'beat_creator',
-                name: 'Beat Creator 🎵',
-                desc: 'Build and save a beat in the Beat Sandbox.',
-                current: () => this.state.gamesPlayedCounts['music_maker'] || 0,
-                target: 1,
-                reward: 'Unlocks rare Monocle accessory!'
-            },
-            {
-                id: 'pet_parent',
-                name: 'Pet Parent 🐣',
-                desc: 'Hatch your adopted magical pet egg.',
-                current: () => (this.state.pet && this.state.pet.level >= 2) ? 1 : 0,
-                target: 1,
-                reward: 'Earn 100 bonus Coins!'
-            }
-        ];
-
-        badges.forEach(b => {
-            const isUnlocked = (this.state.unlockedBadges || []).includes(b.id);
-            const val = b.current();
-            const percent = Math.min(100, Math.floor((val / b.target) * 100));
-
-            const card = document.createElement('div');
-            card.style.background = 'rgba(255, 255, 255, 0.03)';
-            card.style.border = '2px solid ' + (isUnlocked ? 'var(--accent-secondary)' : 'var(--glass-border)');
-            card.style.borderRadius = '15px';
-            card.style.padding = '15px';
-            card.style.display = 'flex';
-            card.style.flexDirection = 'column';
-            card.style.gap = '8px';
-
-            card.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-family: var(--font-heading); font-size: 1.2rem; color: ${isUnlocked ? 'var(--accent-secondary)' : 'white'}">${b.name}</span>
-                    <span style="font-size: 1.2rem;">${isUnlocked ? '✅' : '🔒'}</span>
-                </div>
-                <div style="font-size: 0.9rem; color: #aaa; font-family: 'Fredoka', sans-serif;">${b.desc}</div>
-                <div style="font-size: 0.8rem; color: var(--accent-secondary); font-weight: bold; font-family: 'Fredoka', sans-serif;">Reward: ${b.reward}</div>
-                
-                ${!isUnlocked ? `
-                    <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; position: relative; margin-top: 4px;">
-                        <div style="width: ${percent}%; height: 100%; background: var(--accent);"></div>
-                    </div>
-                    <span style="font-size: 0.75rem; color: #888; font-family: 'Fredoka', sans-serif;">Progress: ${val}/${b.target}</span>
-                ` : `
-                    <div style="font-size: 0.8rem; color: #00ff88; font-weight: bold; font-family: 'Fredoka', sans-serif;">UNLOCKED! 🎉</div>
-                `}
-            `;
-            list.appendChild(card);
-        });
-    },
-
-    checkAchievements() {
-        if (!this.state.unlockedBadges) this.state.unlockedBadges = [];
-        if (!this.state.gamesPlayedCounts) this.state.gamesPlayedCounts = {};
-
-        const mathPlayed = this.countPlayed('math');
-        const logicPlayed = this.state.gamesPlayedCounts['coding_adventure'] || 0;
-        const musicPlayed = this.state.gamesPlayedCounts['music_maker'] || 0;
-        const petHatched = (this.state.pet && this.state.pet.level >= 2) ? 1 : 0;
-
-        const checkList = [
-            { id: 'math_genius', condition: mathPlayed >= 3, name: 'Math Genius 🔢', unlock: () => {
-                if (!this.state.unlockedCards.includes('phoenix')) {
-                    this.state.unlockedCards.push('phoenix');
-                }
-            }},
-            { id: 'logic_master', condition: logicPlayed >= 1, name: 'Logic Master 🤖', unlock: () => {
-                if (!this.state.unlockedBackgrounds.includes('undersea_city')) {
-                    this.state.unlockedBackgrounds.push('undersea_city');
-                }
-            }},
-            { id: 'beat_creator', condition: musicPlayed >= 1, name: 'Beat Creator 🎵', unlock: () => {
-                if (!this.state.unlockedAccessories.glasses.includes('monocle')) {
-                    this.state.unlockedAccessories.glasses.push('monocle');
-                }
-            }},
-            { id: 'pet_parent', condition: petHatched >= 1, name: 'Pet Parent 🐣', unlock: () => {
-                this.state.coins += 100;
-            }}
-        ];
-
-        checkList.forEach(c => {
-            if (c.condition && !this.state.unlockedBadges.includes(c.id)) {
-                this.state.unlockedBadges.push(c.id);
-                c.unlock();
-                this.saveState();
-                this.updateUI('stats');
-                this.burstConfetti();
-                this.showAlert("🏆 Achievement Unlocked!", `Congratulations! You unlocked the [${c.name}] badge! Check your rewards!`);
-            }
-        });
     }
 };
 
