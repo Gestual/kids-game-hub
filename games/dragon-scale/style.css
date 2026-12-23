@@ -1,11 +1,13 @@
 :root { --game: #7a3fa0; --sky: #3d2a5c; }
 
+.home { background: linear-gradient(rgba(45, 25, 80, .72), rgba(45, 25, 80, .72)), url(assets/background.webp) center / cover; }
+
 #board {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    background: radial-gradient(ellipse at 50% 90%, #8d5bb5 0, #57397f 55%, #3d2a5c 100%);
+    background: linear-gradient(rgba(45, 25, 80, .45), rgba(45, 25, 80, .45)), #3d2a5c url(assets/background.webp) center / cover;
     color: #fff;
 }
 .equation {
@@ -45,7 +47,7 @@
 .tilt-left .arm { transform: rotate(-4deg); }
 .tilt-right .arm { transform: rotate(4deg); }
 .egg { width: clamp(30px, 7.4vmin, 52px); height: auto; }
-.egg.hatched { width: clamp(46px, 11vmin, 76px); }
+.egg.hatched { width: clamp(64px, 17vmin, 130px); }
 .weight {
     min-width: 46px;
     padding: 9px 10px 7px;

@@ -132,7 +132,9 @@
         }
     ];
     const ICONS = { 2: '🗡️', 3: '🔱', 4: '🪓', 5: '🏹', 6: '🔨', 7: '⚔️', 8: '⛏️', 9: '🪃', 10: '💣', 11: '🔥', 12: '⚡', 13: '❄️' };
-    const COLORS = ['#7bc86c', '#c77dff', '#5fc9e8', '#ff8fab', '#ffd166', '#9ad1b3'];
+    const MONSTERS = ['red', 'purple', 'teal', 'orange', 'green', 'blue'].map((name) => `assets/monster-${name}.webp`);
+    // Chargés d'avance : un monstre ne doit pas entrer en scène sans son image.
+    MONSTERS.forEach((src) => { new Image().src = src; });
     const LANES = 3;
 
     const isPrime = (n) => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
@@ -168,23 +170,8 @@
         return arsenal[0] * arsenal[arsenal.length - 1];
     }
 
-    function monsterSvg(color, boss) {
-        const horns = Kit.pick([
-            '<path d="M26 26 14 6l24 13zM74 26 86 6 62 19z"/>',
-            '<path d="M50 18 44 2h12z"/><path d="M34 22 24 8l18 9zM66 22 76 8l-18 9z"/>',
-            '<circle cx="30" cy="8" r="6"/><circle cx="70" cy="8" r="6"/><path d="M32 12l6 14M68 12l-6 14" fill="none"/>'
-        ]);
-        const eyes = Kit.pick([
-            '<circle cx="38" cy="36" r="9" fill="#fff"/><circle cx="62" cy="36" r="9" fill="#fff"/><circle cx="35" cy="37" r="4"/><circle cx="59" cy="37" r="4"/>',
-            '<circle cx="50" cy="34" r="13" fill="#fff"/><circle cx="46" cy="35" r="6"/>',
-            '<path d="M28 30l18 6-2 7a9 9 0 0 1-16-6zM72 30l-18 6 2 7a9 9 0 0 0 16-6z" fill="#fff"/><circle cx="37" cy="39" r="3"/><circle cx="61" cy="39" r="3"/>'
-        ]);
-        const crown = boss ? '<path d="M30 14 26-8l14 10L50-12l10 14L74-8l-4 22z" fill="#ffb627"/>' : '';
-        return `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#14213d" stroke-width="3.5" stroke-linejoin="round" fill="#14213d">
-            <g fill="#fff8ea">${horns}</g>
-            <path fill="${color}" d="M50 16c26 0 38 18 38 42 0 22-6 36-12 36-5 0-6-6-12-6s-8 6-14 6-8-6-14-6-7 6-12 6c-6 0-12-14-12-36 0-24 12-42 38-42z"/>
-            <g>${eyes}</g><path d="M34 78c8 7 24 7 32 0" fill="none"/>${crown}</g></svg>`;
-    }
+    const CROWN = '<svg class="crown" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 36 3 8l14 11L30 3l13 16L57 8l-3 28z" fill="#ffb627" stroke="#14213d" stroke-width="4" stroke-linejoin="round"/></svg>';
+    const monsterImg = (src, boss) => `<img src="${src}" alt="" draggable="false">${boss ? CROWN : ''}`;
 
     let t, level, stage, cfg, arsenal, monsters, target, queue, lives, mistakes, detours, lessons, frame, last, spawnIn, running, calmMode = false;
     const board = () => document.getElementById('board');
@@ -204,10 +191,6 @@
         Kit.hearts(lives);
 
         board().innerHTML = `
-            <svg class="hills" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 34 14 18l12 14 16-20 18 21 14-13 26 16v64H0z" fill="#7b5e8c"/>
-                <path d="M0 40c20-8 40 2 60-4s30-2 40 0v64H0z" fill="#4f8a5b"/>
-                <path d="M0 52h100v3H0zM0 75h100v3H0z" fill="#417a4e"/></svg>
             <svg class="castle" viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 10h10v10h10V10h12v10h10V10h12v190H0z" fill="#c9ccd6" stroke="#14213d" stroke-width="3"/>
                 <path d="M10 90a14 14 0 0 1 28 0v44H10z" fill="#6b4226" stroke="#14213d" stroke-width="3"/>
@@ -253,7 +236,7 @@
         const lane = boss ? 1 : Kit.pick([0, 1, 2].filter((i) => !used.includes(i)));
         const el = document.createElement('button');
         el.className = 'monster';
-        el.innerHTML = `${monsterSvg(Kit.pick(COLORS), boss)}<span class="num"></span>${cfg.efficient ? '<span class="pips"><span></span></span>' : ''}`;
+        el.innerHTML = `${monsterImg(Kit.pick(MONSTERS), boss)}<span class="num"></span>${cfg.efficient ? '<span class="pips"><span></span></span>' : ''}`;
         const m = { n, first: n, lane, at: 0, boss, el, hits: 0, best: minHits(n, arsenal, cfg.shield), slips: 0 };
         el.onclick = () => aim(m);
         lanes().append(el);
@@ -401,6 +384,6 @@
         if (button && !button.disabled) button.click();
     });
 
-    const art = [2, 0, 1].map((i) => monsterSvg(COLORS[i], i === 0)).join('');
+    const art = [1, 0, 2].map((i) => monsterImg(MONSTERS[i])).join('');
     Kit.start({ id: 'multiple_hunters', art, text: TEXT, lessons: LESSONS, play, stop, hint });
 })();

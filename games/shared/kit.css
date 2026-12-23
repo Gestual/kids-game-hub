@@ -109,6 +109,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
 .intro { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
 .art { flex: none; display: flex; }
 .art svg { width: clamp(62px, 12vw, 104px); height: clamp(62px, 12vw, 104px); overflow: visible; }
+.art img { width: clamp(84px, 16vw, 150px); height: clamp(84px, 16vw, 150px); object-fit: contain; }
 .pitch { color: #fff; font-size: 1.15rem; line-height: 1.4; margin: 0; text-wrap: pretty; }
 .levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .level {
@@ -144,7 +145,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
     .bar h1 { font-size: .98rem; overflow-wrap: normal; }
     .playing #mute { display: none; }
     .bar .hearts { font-size: .9rem; letter-spacing: 0; }
-    .art svg:nth-child(n + 2) { display: none; }
+    .art :is(svg, img):nth-child(n + 2) { display: none; }
     .levels { grid-template-columns: repeat(2, 1fr); }
     .stages { gap: 7px; }
     .stage { font-size: 1.25rem; }

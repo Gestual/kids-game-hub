@@ -122,7 +122,7 @@
     let t, level, stage, spec, sides, x, index, lives, errors, busy = false;
     const $ = (id) => document.getElementById(id);
     const EGG = (extra = '') => `<svg class="egg ${extra}" viewBox="0 0 60 76" aria-hidden="true"><path d="M30 3c15 0 26 24 26 42 0 17-11 28-26 28S4 62 4 45C4 27 15 3 30 3z" fill="#7fd1ae" stroke="#14213d" stroke-width="4"/><g fill="#3f9d78"><circle cx="21" cy="30" r="5"/><circle cx="40" cy="41" r="6"/><circle cx="23" cy="56" r="4"/></g></svg>`;
-    const DRAGON = `<svg class="egg hatched" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#14213d" stroke-width="4" stroke-linejoin="round"><path d="M22 52 2 34l4 30zM78 52l20-18-4 30z" fill="#ffb627"/><path d="M50 14c20 0 30 14 30 32S68 86 50 86 20 66 20 46s10-32 30-32z" fill="#7fd1ae"/><path d="M34 18 28 2l14 11zM66 18l6-16-14 11z" fill="#fff8ea"/><circle cx="39" cy="40" r="8" fill="#fff"/><circle cx="61" cy="40" r="8" fill="#fff"/><path d="M12 70l12 10 10-10 11 11 10-11 11 11 10-11 12 9c-4 16-20 19-38 19S16 88 12 70z" fill="#fff8ea"/></g><circle cx="41" cy="41" r="4"/><circle cx="59" cy="41" r="4"/><path d="M42 57q8 7 16 0" fill="none" stroke="#14213d" stroke-width="4"/></svg>`;
+    const DRAGON = '<img class="egg hatched" src="assets/dragon.webp" alt="">';
 
     function makeSides(l, s) {
         const cfg = LEVELS[l][s];

@@ -1,13 +1,14 @@
 :root { --game: #e4572e; --sky: #35517e; }
 
+.home { background: linear-gradient(rgba(24, 46, 92, .72), rgba(24, 46, 92, .72)), url(assets/background.webp) center / cover; }
+
 #board {
     flex: 1;
     min-height: 0;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(#3f6197 0 18%, #f0a35e 34%, #f7cf86 40%);
+    background: #7fdc80 url(assets/background.webp) top / 100% 100%;
 }
-.hills { position: absolute; inset: 0; width: 100%; height: 100%; }
 .castle { position: absolute; left: 0; bottom: 0; top: 30%; width: clamp(54px, 12vw, 120px); height: 70%; }
 .lanes { position: absolute; inset: 30% 0 14px clamp(54px, 12vw, 120px); }
 
@@ -22,11 +23,12 @@
     background: none;
     will-change: transform;
 }
-.monster svg { width: 100%; height: 100%; overflow: visible; }
+.monster img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.monster .crown { position: absolute; left: 50%; top: -9%; width: 34%; transform: translateX(-50%); }
 .monster .num {
     position: absolute;
     left: 50%;
-    top: 65%;
+    top: 72%;
     transform: translate(-50%, -50%);
     padding: 0 8px;
     border-radius: 10px;
@@ -46,7 +48,7 @@
     border: 4px dashed #fff;
     border-radius: 50%;
 }
-.monster.stun svg { filter: brightness(1.6); }
+.monster.stun img { filter: brightness(1.6); }
 
 .float {
     position: absolute;

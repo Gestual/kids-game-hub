@@ -1,5 +1,7 @@
 :root { --game: #d9582b; --sky: #4a2c3a; }
 
+.home { background: linear-gradient(rgba(52, 24, 36, .72), rgba(52, 24, 36, .72)), url(assets/background.webp) center / cover; }
+
 #board {
     flex: 1;
     min-height: 0;
@@ -9,13 +11,13 @@
     justify-content: space-evenly;
     gap: 12px;
     padding: 12px;
-    background: radial-gradient(ellipse at 50% 38%, #b5532f 0, #6d3340 55%, #4a2c3a 100%);
+    background: linear-gradient(rgba(52, 24, 36, .62), rgba(52, 24, 36, .62)), #4a2c3a url(assets/background.webp) center / cover;
     color: #fff;
 }
 #board > * { flex: none; }
 .order { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .order svg { width: clamp(76px, 15vh, 130px); height: clamp(76px, 15vh, 130px); flex: none; }
-.order svg .metal { fill: #57303b; transition: fill .4s; }
+.order svg .metal { fill: #b0808a; transition: fill .4s; }
 .order.done svg .metal { fill: var(--gold); }
 .order .card {
     background: var(--paper);

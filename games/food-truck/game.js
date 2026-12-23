@@ -59,11 +59,11 @@
 
     // Recettes : portions, puis [ingrédient, quantité, unité, paquet, prix du paquet].
     const FOODS = {
-        crepe: { icon: '🥞', serves: 10, price: 3, items: [['egg', 4, 'piece', 6, 2], ['flour', 250, 'g', 500, 1], ['milk', 500, 'ml', 1000, 1.5]] },
-        burger: { icon: '🍔', serves: 4, price: 5, items: [['bun', 4, 'piece', 6, 2], ['steak', 4, 'piece', 4, 6], ['tomato', 2, 'piece', 5, 2]] },
-        smoothie: { icon: '🥤', serves: 6, price: 3, items: [['banana', 3, 'piece', 5, 1.5], ['berry', 300, 'g', 500, 4], ['milk', 900, 'ml', 1000, 1.5]] },
-        pizza: { icon: '🍕', serves: 2, price: 7, items: [['dough', 2, 'piece', 3, 4], ['tomato', 3, 'piece', 5, 2], ['cheese', 250, 'g', 500, 5]] },
-        taco: { icon: '🌮', serves: 8, price: 4, items: [['tortilla', 8, 'piece', 10, 2.5], ['chicken', 600, 'g', 500, 5], ['pepper', 2, 'piece', 3, 2]] }
+        crepe: { serves: 10, price: 3, items: [['egg', 4, 'piece', 6, 2], ['flour', 250, 'g', 500, 1], ['milk', 500, 'ml', 1000, 1.5]] },
+        burger: { serves: 4, price: 5, items: [['bun', 4, 'piece', 6, 2], ['steak', 4, 'piece', 4, 6], ['tomato', 2, 'piece', 5, 2]] },
+        smoothie: { serves: 6, price: 3, items: [['banana', 3, 'piece', 5, 1.5], ['berry', 300, 'g', 500, 4], ['milk', 900, 'ml', 1000, 1.5]] },
+        pizza: { serves: 2, price: 7, items: [['dough', 2, 'piece', 3, 4], ['tomato', 3, 'piece', 5, 2], ['cheese', 250, 'g', 500, 5]] },
+        taco: { serves: 8, price: 4, items: [['tortilla', 8, 'piece', 10, 2.5], ['chicken', 600, 'g', 500, 5], ['pepper', 2, 'piece', 3, 2]] }
     };
     const FACES = ['🧑', '👩', '👨', '👧', '👦', '👵', '👴', '🧔', '👱', '🧑‍🦱'];
 
@@ -84,7 +84,7 @@
     const amount = (n, unit) => `${Kit.number(Math.round(n * 100) / 100)} ${t.unit[unit]}`.trim();
     const need = (item, n) => item.q * n / day.serves;
     const packCost = (item, n) => cents(n * item.cost * (item.deal && n >= item.deal.from ? 1 - item.deal.off / 100 : 1));
-    const TRUCK = `<svg viewBox="0 0 170 110" aria-hidden="true"><g stroke="#14213d" stroke-width="4" stroke-linejoin="round"><path d="M8 26h112v64H8z" fill="#e4572e"/><path d="M120 42h26l16 24v24h-42z" fill="#ffb627"/><path d="M130 50h13l10 16h-23z" fill="#bfe8ff"/><path d="M22 42h70v26H22z" fill="#fff8ea"/><path d="M14 26 22 8h70l8 18z" fill="#fff8ea"/><path d="M34 8l-6 18M52 8l-2 18M70 8l3 18" fill="none"/><circle cx="38" cy="92" r="13" fill="#4a5778"/><circle cx="134" cy="92" r="13" fill="#4a5778"/></g></svg>`;
+    const TRUCK = '<img src="assets/truck.webp" alt="">';
 
     // Meilleur bénéfice possible, pour tous les prix et toutes les quantités utiles.
     function optimum() {
@@ -147,7 +147,7 @@
             });
             // Un prix plus haut doit toujours attirer moins de monde.
             if (prices.some((p, i) => i && p.shown >= prices[i - 1].shown)) continue;
-            day = { id, icon: food.icon, serves: food.serves, items, prices, info, clients };
+            day = { id, icon: `<img class="dish" src="assets/${id}.webp" alt="">`, serves: food.serves, items, prices, info, clients };
             day.best = optimum();
             if (day.best.profit > 1) return;
         }
@@ -214,7 +214,7 @@
             await Kit.wait(Kit.calm ? 20 : 110);
             if (!alive()) return;
             const face = $('queue').children[i];
-            if (i < served) { face.textContent = day.icon; Kit.sound('tap'); } else face.classList.add('gone');
+            if (i < served) { face.innerHTML = day.icon; Kit.sound('tap'); } else face.classList.add('gone');
         }
         const lines = [t.result(sold, t.foods[day.id][1], euro(profit))];
         if (top) lines.push(t.top);

@@ -53,7 +53,7 @@
         }
     };
     const ICONS = { place: ['🍳', '🌷', '📚', '🔧', '🏊'], object: ['☂️', '🔦', '📷', '🎸', '🔍'], time: ['🕑', '🕒', '🕓', '🕔', '🕕'] };
-    const PEOPLE = [['Léa', '👩'], ['Hugo', '👦'], ['Inès', '👧'], ['Noah', '🧑'], ['Zoé', '👱‍♀️'], ['Malik', '👨'], ['Jade', '👩‍🦰'], ['Tom', '👨‍🦱']];
+    const PEOPLE = [['Léa', 'lea'], ['Hugo', 'hugo'], ['Inès', 'ines'], ['Noah', 'noah'], ['Zoé', 'zoe'], ['Malik', 'malik'], ['Jade', 'jade'], ['Tom', 'tom']];
 
     // Une étape : affaires, suspects, catégories, types d'indices autorisés, part d'indices implicites.
     const S = (cases, people, cats, kinds, implicit = 0, liar = false) => ({ cases, people, cats, kinds, implicit, liar });
@@ -190,7 +190,7 @@
             <section class="sheet notes"><h2>${t.notes}</h2>${vals.map((list, c) => `<table><tr><td></td>${list.map((v) => `<th scope="col"><i aria-hidden="true">${v.icon}</i>${v.name}</th>`).join('')}</tr>
                 ${people.map(([name], p) => `<tr><th scope="row">${name}</th>${list.map((v) => `<td><button data-note="${c}-${p}-${v.v}" aria-label="${name}, ${v.name}"></button></td>`).join('')}</tr>`).join('')}</table>`).join('')}
                 <p class="tip">${t.tip}</p></section></div>`;
-        $('tools').innerHTML = `<p class="ask">${t.ask}</p>${people.map(([name, face], p) => `<button class="suspect" data-suspect="${p}"><i aria-hidden="true">${face}</i>${name}</button>`).join('')}`;
+        $('tools').innerHTML = `<p class="ask">${t.ask}</p>${people.map(([name, face], p) => `<button class="suspect" data-suspect="${p}"><img src="assets/${face}.webp" alt="">${name}</button>`).join('')}`;
         $('board').scrollTop = 0;
     }
 
@@ -271,6 +271,6 @@
         } else if (suspect !== undefined) accuse(Number(suspect));
     });
 
-    const art = '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#14213d" stroke-width="5"><path d="M62 62l30 30" stroke-width="14" stroke-linecap="round"/><circle cx="42" cy="42" r="32" fill="#ffb627"/><circle cx="42" cy="42" r="23" fill="#d8f1ff"/><path d="M31 47c0-14 22-14 22 0M36 50c0-8 12-8 12 0" fill="none" stroke-width="4"/></g></svg>';
+    const art = '<img src="assets/fox.webp" alt="">';
     Kit.start({ id: 'detective', art, text: TEXT, lessons: LESSONS, play, stop: () => { busy = false; }, hint });
 })();

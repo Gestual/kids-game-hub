@@ -58,7 +58,7 @@
 
     let t, level, stage, cfg, index, lives, misses, bulls, goal, pos, busy = false, seen;
     const $ = (id) => document.getElementById(id);
-    const SUB = `<svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#14213d" stroke-width="4" stroke-linejoin="round"><path d="M50 22V8h22v14z" fill="#ffb627"/><path d="M14 32 2 22v40l12-10z" fill="#e4572e"/><rect x="12" y="20" width="102" height="46" rx="23" fill="#ffb627"/><circle cx="46" cy="42" r="10" fill="#bfe8ff"/><circle cx="76" cy="42" r="10" fill="#bfe8ff"/></g></svg>`;
+    const SUB = '<img src="assets/submarine.webp" alt="" draggable="false">';
 
     function expressionFor(v, ask, span) {
         if (ask === 'plain') return { html: num(v) };
@@ -123,6 +123,7 @@
     }
 
     // --- Géométrie : valeur <-> pixels ---
+    // Dans l'image de 72 × 78 px, le centre de la coque est en (42, 45) : c'est lui qui indique la position.
     const PAD = { top: 98, bottom: 30 };
     function box() {
         const sea = $('sea'), w = sea.clientWidth, h = sea.clientHeight, top = h < 330 ? 84 : PAD.top;
@@ -143,9 +144,10 @@
         const b = box(), parts = [], line = (x1, y1, x2, y2, kind) => parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${kind}"/>`);
         const text = (x, y, value, anchor = 'end') => parts.push(`<text x="${x}" y="${y}" text-anchor="${anchor}">${num(value)}</text>`);
         const surface = cfg.plane || cfg.min < 0 ? b.y(0) : 0;
-        parts.push(`<rect width="${b.w}" height="${b.h}" fill="#7cc6e6"/><rect y="${surface}" width="${b.w}" height="${b.h - surface}" fill="#0f6c8c"/>
-            <path d="M0 ${b.h}V${b.h - 16}q${b.w * .2}-22 ${b.w * .4} 0t${b.w * .6} -4V${b.h}z" fill="#d9b96e"/>`);
-        for (let i = 0; i < 7; i++) parts.push(`<circle cx="${b.w * (.45 + (i * 37 % 50) / 100)}" cy="${surface + (b.h - surface) * (.2 + (i * 29 % 65) / 100)}" r="${3 + i % 4 * 2}" fill="#fff" opacity=".22"/>`);
+        parts.push(`<rect width="${b.w}" height="${b.h}" fill="#7cc6e6"/>
+            <svg y="${surface}" width="${b.w}" height="${b.h - surface}"><image href="assets/background.webp" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"/></svg>`);
+        // Voile sombre sous les graduations, pour lire les nombres sur l'eau claire.
+        parts.push(cfg.plane ? `<rect width="${b.w}" height="${b.h}" fill="#08303f" opacity=".5"/>` : `<rect width="${b.x + 16}" height="${b.h}" fill="#08303f" opacity=".6"/>`);
         if (cfg.plane) {
             for (let i = -cfg.size; i <= cfg.size; i++) {
                 line(b.px(i), b.y(-cfg.size), b.px(i), b.y(cfg.size), i ? 'grid' : 'axis');
@@ -170,9 +172,9 @@
         const b = box(), sub = $('sub');
         if (cfg.plane) {
             const s = Math.max(.36, Math.min(.7, b.cell / 60));
-            sub.style.transform = `translate(${b.px(pos.x) - 42 * s}px, ${b.y(pos.y) - 30 * s}px) scale(${s})`;
+            sub.style.transform = `translate(${b.px(pos.x) - 42 * s}px, ${b.y(pos.y) - 45 * s}px) scale(${s})`;
             sub.style.transformOrigin = '0 0';
-        } else sub.style.transform = `translate(${b.x + 16}px, ${b.y(pos) - 30}px)`;
+        } else sub.style.transform = `translate(${b.x + 16}px, ${b.y(pos) - 45}px)`;
     }
 
     // Montre où se trouvait le trésor.
