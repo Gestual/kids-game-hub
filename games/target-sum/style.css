@@ -1,0 +1,40 @@
+:root { --sky: #0a72c2; --tools: #1f4d2e; }
+
+.classic #board { background-image: url(assets/background.webp); }
+.target { width: min(560px, 94cqw); display: grid; gap: 12px; justify-items: center; }
+.bullseye {
+    display: grid;
+    place-content: center;
+    width: clamp(104px, 34cqh, 190px);
+    aspect-ratio: 1;
+    border: 4px solid var(--line);
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 52%, #e23b3b 53% 68%, #fff 69% 84%, #e23b3b 85%);
+    text-align: center;
+    font-weight: 700;
+    font-size: clamp(2rem, 11cqh, 3.4rem);
+    line-height: 1;
+}
+.bullseye small { font-size: .85rem; }
+.work { width: 100%; padding: 10px; }
+.formula { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-height: 48px; }
+.formula p { margin: 0; color: var(--ink-soft); text-align: center; }
+.result { margin: 8px 0 0; padding-top: 6px; border-top: 2px solid var(--paper-2); text-align: center; font-weight: 700; font-size: 1.25rem; }
+.result.off { font-size: 1rem; font-weight: 500; color: var(--ink-soft); }
+.result.exact { color: var(--go-dark); }
+.block { min-width: 44px; min-height: 44px; padding: 4px 10px; border: 3px solid var(--line); border-radius: 12px; background: #fff; font-weight: 700; font-size: 1.25rem; }
+.block.op { background: #ffd98a; }
+.block.par { background: #dccdf0; }
+.formula .block { display: grid; place-items: center; }
+
+.classic #tools { flex-direction: column; flex-wrap: nowrap; }
+.classic #tools > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+#tools .block { color: var(--ink); box-shadow: 0 3px 0 var(--line); min-width: 50px; }
+#tools .block:disabled { opacity: .3; box-shadow: none; }
+.time.low { background: #ffc9c2; }
+@media (max-width: 560px) { #tools .btn { padding: 8px 13px; font-size: .98rem; } #tools .block { min-width: 44px; } }
+@media (max-height: 500px) {
+    .classic #tools > div { gap: 5px; }
+    #tools .block { min-width: 0; width: 38px; height: 38px; min-height: 0; padding: 0; font-size: 1rem; }
+    .classic #tools .btn { min-height: 38px; padding: 3px 9px; font-size: .88rem; }
+}

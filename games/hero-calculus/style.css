@@ -1,0 +1,34 @@
+:root { --sky: #8a3f7a; --tools: #3b1f4a; }
+
+.classic #board { display: block; position: relative; overflow: hidden; background: url(assets/background.webp) center bottom / cover; }
+.question {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 26px;
+    font-weight: 700;
+    font-size: clamp(1.7rem, 7vw, 2.8rem);
+    white-space: nowrap;
+    z-index: 2;
+}
+.actor { position: absolute; bottom: 7%; height: min(38%, 230px); }
+.actor img { display: block; height: 100%; width: auto; }
+.hero { left: 5%; }
+.monster { right: 0; transition: right .1s linear; }
+.monster img { height: 82%; margin-top: 18%; }
+.boom { position: absolute; font-size: 4rem; bottom: 18%; z-index: 2; }
+.answer { min-width: 96px; font-size: 1.5rem; }
+.answer.wrong { background: #ffc9c2; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero img { animation: bob .5s ease-in-out infinite alternate; }
+    .hero.attack { animation: lunge .4s; }
+    .hero.hurt { animation: shake .35s; }
+    .monster.gone img { animation: gone .4s forwards; }
+    .boom { animation: boom .4s forwards; }
+    @keyframes bob { to { transform: translateY(-5%); } }
+    @keyframes lunge { 45% { transform: translateX(min(22vw, 200px)); } }
+    @keyframes gone { to { transform: translate(60%, -60%) rotate(50deg); opacity: 0; } }
+    @keyframes boom { from { transform: scale(.3); } to { transform: scale(1.4); opacity: 0; } }
+}
