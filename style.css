@@ -1015,3 +1015,325 @@ h2 {
     gap: 10px;
     padding-left: 1.4em;
 }
+
+/* Comptes des joueurs */
+#player-btn {
+    align-self: flex-start;
+    min-height: 44px;
+    margin: -6px 0 -6px -8px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 12px;
+    background: none;
+    color: white;
+    font: 700 1.15rem var(--font-main);
+    text-align: left;
+    cursor: pointer;
+}
+
+#login {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: grid;
+    overflow-y: auto;
+    padding: 24px 16px;
+    background: rgba(11, 14, 20, 0.45);
+}
+
+/* Le hub reste caché tant que personne n'a choisi son compte */
+#app.waiting {
+    visibility: hidden;
+}
+
+#login[hidden],
+#login [hidden] {
+    display: none;
+}
+
+.login-panel {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 760px;
+    margin: auto;
+    text-align: center;
+}
+
+.login-panel h1 {
+    margin: 0;
+    font: 400 clamp(2rem, 8vw, 3.2rem) / 1.1 var(--font-heading);
+    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+    outline: none;
+}
+
+.login-panel p {
+    max-width: 30em;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+.player-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+}
+
+.player-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    width: 150px;
+    padding: 34px 6px 14px;
+    border: 4px solid var(--player);
+    border-radius: 24px;
+    background: #1a2133;
+    color: white;
+    font: 600 1rem var(--font-main);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.player-card:hover {
+    transform: translateY(-4px);
+}
+
+.player-card b {
+    max-width: 100%;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.player-card small {
+    color: #ffe27a;
+    font-size: 0.9rem;
+}
+
+.player-lock {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+}
+
+.player-add {
+    border: 4px dashed rgba(255, 255, 255, 0.5);
+}
+
+.player-add .player-face {
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 3rem;
+}
+
+.player-face {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--player, #3a4766);
+}
+
+.player-face .avatar-base {
+    border-radius: 50%;
+}
+
+.player-face .avatar-base.emoji {
+    display: grid;
+    place-items: center;
+    font-size: 3.2rem;
+}
+
+.player-face .accessory {
+    font-size: 2.5rem;
+}
+
+.login-parents {
+    padding: 12px 18px;
+    color: white;
+    text-shadow: 0 1px 4px black;
+}
+
+.login-form {
+    display: grid;
+    gap: 14px;
+    width: min(460px, 100%);
+    padding: 22px;
+    border-radius: 24px;
+    background: #1a2133;
+    font-size: 1.05rem;
+    text-align: left;
+}
+
+.login-form > label:first-child,
+.login-form legend {
+    padding: 0;
+    font-weight: 700;
+}
+
+.login-form input[type="text"] {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 14px;
+    border: 2px solid #8a97b5;
+    border-radius: 12px;
+    background: white;
+    color: #0b0e14;
+    font: 600 1.2rem var(--font-main);
+    user-select: text;
+}
+
+.login-form fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.login-choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.login-choice input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.login-avatars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    gap: 10px;
+}
+
+.login-avatars legend {
+    margin-bottom: 10px;
+}
+
+.login-avatars label {
+    position: relative;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.login-avatars input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.login-avatars input:checked + .player-face {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px #1a2133, 0 0 0 8px var(--accent);
+}
+
+.login-panel .login-error {
+    color: #ffb3c7;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.login-error:empty {
+    display: none;
+}
+
+.code-slots {
+    display: flex;
+    gap: 14px;
+}
+
+.code-slots span {
+    width: 26px;
+    height: 26px;
+    border: 3px solid white;
+    border-radius: 50%;
+}
+
+.code-slots .on {
+    background: var(--accent);
+}
+
+.code-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.code-key {
+    width: 88px;
+    height: 88px;
+    border: 3px solid var(--glass-border);
+    border-radius: 22px;
+    background: #1a2133;
+    font-size: 2.8rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.code-key:active {
+    background: #34405f;
+}
+
+.player-menu {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+#player-dialog h2 {
+    overflow-wrap: anywhere;
+}
+
+#player-btn:focus-visible,
+.player-card:focus-visible,
+.code-key:focus-visible,
+.login-parents:focus-visible,
+.login-form input:focus-visible,
+.login-avatars input:focus-visible + .player-face {
+    outline: 4px solid #ffe27a;
+    outline-offset: 2px;
+}
+
+@media (max-width: 400px) {
+    .player-cards {
+        gap: 12px;
+    }
+
+    .player-card {
+        width: 136px;
+    }
+}
+
+@media (max-height: 640px) {
+    .code-key {
+        width: 72px;
+        height: 72px;
+        font-size: 2.2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .player-card {
+        transition: none;
+    }
+}
+
+.login-panel > .login-error {
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: #1a2133;
+}

@@ -98,7 +98,7 @@ Object.assign(Hub, {
     },
 
     isGameUnlocked(gameId) {
-        return localStorage.getItem('admin_open_all_games') === 'true' || this.state.unlockedGames.includes(gameId);
+        return Players.setting('admin_open_all_games') === 'true' || this.state.unlockedGames.includes(gameId);
     },
 
     // Ouvre les jeux dont le nombre d'étoiles est atteint et renvoie ceux qui viennent de s'ouvrir
@@ -112,7 +112,7 @@ Object.assign(Hub, {
 
     // Étoiles gagnées dans une île, lues dans la sauvegarde du jeu
     islandStars(gameId) {
-        const save = JSON.parse(localStorage.getItem(`adventure_${gameId}`) || '{}');
+        const save = JSON.parse(Players.read(`adventure_${gameId}`) || '{}');
         return (save.stars || []).flatMap((level) => Object.values(level)).reduce((sum, stars) => sum + stars, 0);
     },
 

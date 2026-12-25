@@ -34,7 +34,7 @@
     LINES.down = LINES.up.map((line) => [...line].reverse());
 
     let board, score, added, reached, over;
-    const best = () => Number(localStorage.getItem(BEST)) || 0;
+    const best = () => Number(Players.read(BEST)) || 0;
 
     function addTile() {
         added = Kit.pick(board.flatMap((v, i) => (v ? [] : [i])));
@@ -84,7 +84,7 @@
     function finish() {
         over = true;
         const record = score > best();
-        if (record) localStorage.setItem(BEST, score);
+        if (record) Players.write(BEST, score);
         Kit.end({
             win: record || reached, title: record ? t.record : t.over,
             detail: t.result(Kit.number(score), Kit.number(Math.max(...board))), reward: { xp: Math.floor(score / 10) }
