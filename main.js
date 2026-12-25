@@ -281,9 +281,19 @@ const Hub = {
     ],
 
     init() {
+        this.state.lang = Players.language(this.translations);
+        this.registerServiceWorker();
+        if (Players.current) this.start();
+        else {
+            this.applyBackground();
+            Login.pick();
+        }
+    },
+
+    // Le joueur est choisi : charge sa partie. Pour changer de joueur, la page est rechargée.
+    start() {
         this.loadState();
         this.checkBedtimeLock();
-        this.detectLanguage();
         this.initProgression();
         this.renderHub();
         this.applyBackground();
@@ -292,7 +302,8 @@ const Hub = {
         this.setupMessageListener();
         this.updateUI();
         this.rotateTips();
-        this.registerServiceWorker();
+        document.dispatchEvent(new Event('hub-start'));
+        this.nextAlert();
     },
 
     registerServiceWorker() {
@@ -337,7 +348,7 @@ const Hub = {
 
     // Focus Mode doubles everything earned in the category chosen by the parents
     getFocusMultiplier() {
-        const focus = localStorage.getItem('admin_focus_mode') || 'none';
+        const focus = Players.setting('admin_focus_mode') || 'none';
         return focus !== 'none' && focus === this.getGameCategory(this.currentGameId) ? 2 : 1;
     },
 
@@ -381,7 +392,7 @@ const Hub = {
     },
 
     loadState() {
-        const saved = localStorage.getItem('kids_hub_state');
+        const saved = Players.read('kids_hub_state');
         if (saved) {
             this.state = { ...this.state, ...JSON.parse(saved) };
 
@@ -401,16 +412,7 @@ const Hub = {
     },
 
     saveState() {
-        localStorage.setItem('kids_hub_state', JSON.stringify(this.state));
-    },
-
-    detectLanguage() {
-        const browserLang = navigator.language.split('-')[0];
-        const hasSave = localStorage.getItem('kids_hub_state') !== null;
-        if (!hasSave && this.translations[browserLang]) {
-            this.state.lang = browserLang;
-        }
-        document.getElementById('lang-select').value = this.state.lang;
+        Players.write('kids_hub_state', JSON.stringify(this.state));
     },
 
     setupEventListeners() {
@@ -427,7 +429,9 @@ const Hub = {
 
         // Keep changes saved from the parent panel in another tab
         window.addEventListener('storage', (e) => {
-            if (e.key !== 'kids_hub_state') return;
+            // Compte supprimé depuis l'espace parents dans un autre onglet
+            if (e.key === 'players' && !Players.current) location.reload();
+            if (e.key !== Players.key('kids_hub_state')) return;
             this.loadState();
             this.renderHub();
             this.updateUI();
@@ -519,7 +523,7 @@ const Hub = {
 
     nextAlert() {
         const modal = document.getElementById('alert-modal');
-        if (this.currentGameId || !this.alerts.length || !modal.classList.contains('hidden')) return;
+        if (!Players.current || this.currentGameId || !this.alerts.length || !modal.classList.contains('hidden')) return;
 
         const { title, msg, party, yes, onYes } = this.alerts.shift();
         const ok = document.getElementById('alert-ok');
@@ -676,6 +680,7 @@ const Hub = {
         if (component === 'all' || component === 'header') {
             const avatarDisplay = document.getElementById('user-avatar-display');
             this.renderAvatarWithAccessories(avatarDisplay, this.state.currentAvatar, this.state.currentAccessories);
+            document.getElementById('player-name-label').textContent = Players.get(Players.current).name;
             const langSelect = document.getElementById('lang-select');
             if (langSelect) langSelect.value = this.state.lang;
         }
@@ -778,8 +783,8 @@ const Hub = {
     },
 
     checkBedtimeLock() {
-        const bedtimeStart = localStorage.getItem('admin_bedtime_start');
-        const bedtimeEnd = localStorage.getItem('admin_bedtime_end');
+        const bedtimeStart = Players.setting('admin_bedtime_start');
+        const bedtimeEnd = Players.setting('admin_bedtime_end');
         
         if (!bedtimeStart || !bedtimeEnd) return;
         
@@ -823,7 +828,8 @@ const Hub = {
                 overlay.innerHTML = `
                     <div style="font-size: 6rem; margin-bottom: 20px; animation: bounce 3s infinite;">💤</div>
                     <h1 style="font-size: 3rem; color: #ff0055; text-shadow: 0 0 15px rgba(255,0,85,0.4); margin: 0 0 10px;">${t.bedtime_title}</h1>
-                    <p style="font-family: 'Fredoka', sans-serif; font-size: 1.2rem; color: #aaa; max-width: 400px; padding: 0 20px; margin: 0;">${t.bedtime_msg(bedtimeEnd)}</p>
+                    <p style="font-family: 'Fredoka', sans-serif; font-size: 1.2rem; color: #aaa; max-width: 400px; padding: 0 20px; margin: 0 0 24px;">${t.bedtime_msg(bedtimeEnd)}</p>
+                    <button type="button" class="hub-btn" onclick="Login.leave()">👥 ${this.text(LOGIN_TEXT).switchPlayer}</button>
                 `;
                 document.body.appendChild(overlay);
             }

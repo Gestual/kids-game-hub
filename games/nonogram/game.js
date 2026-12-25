@@ -21,12 +21,12 @@
     const SIZE = { easy: 5, medium: 10, hard: 15 }[Kit.difficulty];
     const DONE = 'nonogram_completed';
     const $ = (id) => document.getElementById(id);
-    const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; } };
+    const read = (text, fallback) => { try { return JSON.parse(text) || fallback; } catch { return fallback; } };
 
     // Les grilles du jeu, puis celles que les parents ont dessinées
     const PUZZLES = [
         ...window.NONOGRAM_DATA.filter((p) => p.size === SIZE),
-        ...(read('custom_nonograms', {})[Kit.difficulty] || []).map((grid, i) => ({ id: `custom_${Kit.difficulty}_${i}`, size: grid.length, grid, custom: true }))
+        ...(read(localStorage.getItem('custom_nonograms'), {})[Kit.difficulty] || []).map((grid, i) => ({ id: `custom_${Kit.difficulty}_${i}`, size: grid.length, grid, custom: true }))
     ];
 
     let puzzle, board, mode = 'fill', over; // board : 0 vide, 1 coloriée, 2 croix
@@ -39,7 +39,7 @@
     const lineOk = (mine, target) => clues(mine).join() === clues(target).join();
 
     function menu() {
-        const done = read(DONE, []);
+        const done = read(Players.read(DONE), []);
         return `<p class="menu-title">${t.choose}</p><div class="items">${PUZZLES.map((p, i) =>
             `<button class="stage${done.includes(p.id) ? ' done' : ''}" data-item="${i}">${p.custom ? '✏️' : ''}${i + 1}<small>${done.includes(p.id) ? '✓' : '&nbsp;'}</small></button>`).join('')}</div>`;
     }
@@ -78,8 +78,8 @@
     async function win() {
         over = true;
         const { id, size, grid } = puzzle, current = puzzle;
-        const done = read(DONE, []);
-        if (!done.includes(id)) localStorage.setItem(DONE, JSON.stringify([...done, id]));
+        const done = read(Players.read(DONE), []);
+        if (!done.includes(id)) Players.write(DONE, JSON.stringify([...done, id]));
         Kit.sound('good');
         await Kit.wait(500);
         if (current !== puzzle) return;

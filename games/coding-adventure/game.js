@@ -59,7 +59,7 @@
     const MOVES = { up: [-1, 0], right: [0, 1], down: [1, 0], left: [0, -1] };
     const $ = (id) => document.getElementById(id);
 
-    let mission = Number(localStorage.getItem(SAVED)) || 0, limit, map, robot, stars, program, running, round = 0;
+    let mission = Number(Players.read(SAVED)) || 0, limit, map, robot, stars, program, running, round = 0;
 
     const find = (char) => map.flatMap((line, r) => [...line].flatMap((ch, c) => (ch === char ? [`${r},${c}`] : [])));
     const at = (r, c) => map[r]?.[c] ?? '#';
@@ -132,7 +132,7 @@
         running = false;
         const last = mission === MISSIONS.length - 1;
         const following = last ? 0 : mission + 1;
-        localStorage.setItem(SAVED, following);
+        Players.write(SAVED, following);
         Kit.end({
             title: t.win, detail: t.detail(program.length, shortest()), reward: { xp: 15, coins: 10 },
             next: { label: last ? t.last : t.next, action: () => { mission = following; play(); } }

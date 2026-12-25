@@ -22,7 +22,7 @@
     const DONE = 'pixel_art_completed';
     const PICTURES = window.PIXEL_ART_DATA.filter((p) => p.size === SIZE);
     const $ = (id) => document.getElementById(id);
-    const completed = () => { try { return JSON.parse(localStorage.getItem(DONE)) || []; } catch { return []; } };
+    const completed = () => { try { return JSON.parse(Players.read(DONE)) || []; } catch { return []; } };
 
     let picture, cells, color, over, painting = false; // cells : { id, sum, done } ou null si la case est vide
 
@@ -73,7 +73,7 @@
         if (cells.some((c) => c && !c.done)) return;
         over = true;
         const current = picture, done = completed();
-        if (!done.includes(picture.id)) localStorage.setItem(DONE, JSON.stringify([...done, picture.id]));
+        if (!done.includes(picture.id)) Players.write(DONE, JSON.stringify([...done, picture.id]));
         await Kit.wait(500);
         if (current !== picture) return;
         Kit.end({

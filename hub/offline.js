@@ -111,6 +111,7 @@
     });
     window.addEventListener('appinstalled', download);
     document.getElementById('lang-select').addEventListener('change', render);
+    document.addEventListener('hub-start', render);
 
     if (!('serviceWorker' in navigator)) return;
     render();

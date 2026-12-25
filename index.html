@@ -32,6 +32,7 @@
                     <div class="avatar-badge">✏️</div>
                 </div>
                 <div class="stats">
+                    <button type="button" id="player-btn" onclick="Login.menu()"><span id="player-name-label"></span> <span aria-hidden="true">👥</span></button>
                     <div class="xp-container">
                         <span id="player-level">LVL 1</span>
                         <div class="xp-bar">
@@ -165,14 +166,20 @@
 
     </div>
 
+    <!-- « Qui joue ? », rempli par hub/login.js -->
+    <main id="login" hidden></main>
+    <dialog id="player-dialog" class="install-dialog" aria-labelledby="player-dialog-title"></dialog>
+
     <dialog id="install-dialog" class="install-dialog"></dialog>
 
     <script src="data/game-categories.js"></script>
+    <script src="hub/players.js"></script>
     <script src="main.js?v=1.5"></script>
     <script src="hub/progression.js"></script>
     <script src="hub/shop.js"></script>
     <script src="hub/pet.js"></script>
     <script src="hub/trophies.js"></script>
+    <script src="hub/login.js"></script>
     <script src="offline-files.js"></script>
     <script src="hub/offline.js"></script>
 </body>

@@ -41,12 +41,12 @@ const Kit = (() => {
     // --- Sauvegarde ---
     const key = () => `adventure_${game.id}`;
     function load() {
-        try { save = JSON.parse(localStorage.getItem(key())) || {}; } catch { save = {}; }
+        try { save = JSON.parse(Players.read(key())) || {}; } catch { save = {}; }
         save.stars ||= [{}, {}, {}, {}];
         save.level ??= 0;
         save.lessons ||= [];
     }
-    const persist = () => localStorage.setItem(key(), JSON.stringify(save));
+    const persist = () => Players.write(key(), JSON.stringify(save));
 
     // --- Sons ---
     let audio;
@@ -391,8 +391,8 @@ const Kit = (() => {
         const begin = () => (game.menu ? showMenu() : playClassic());
         // Les règles s'ouvrent toutes seules la première fois.
         const seen = `classic_${game.id}_seen`;
-        if (localStorage.getItem(seen)) return begin();
-        localStorage.setItem(seen, '1');
+        if (Players.read(seen)) return begin();
+        Players.write(seen, '1');
         begin();
         rules(() => {});
     }

@@ -352,7 +352,7 @@
         },
         save() {
             if (!beat.grid.flat().some(Boolean)) return Kit.say(t.empty, 'hint');
-            localStorage.setItem(SAVED, JSON.stringify(beat));
+            Players.write(SAVED, JSON.stringify(beat));
             // Une seule récompense par visite, même si l'enfant enregistre souvent.
             Kit.end({ title: t.saved, detail: t.detail, reward: rewarded ? null : { xp: 15, coins: 10 }, next: { label: t.go, action: () => {} } });
             rewarded = true;
@@ -360,7 +360,7 @@
     };
 
     function play() {
-        try { beat = { ...beat, ...JSON.parse(localStorage.getItem(SAVED)) }; } catch { /* morceau illisible : on garde une grille vide */ }
+        try { beat = { ...beat, ...JSON.parse(Players.read(SAVED)) }; } catch { /* morceau illisible : on garde une grille vide */ }
         render();
         renderTools();
     }
